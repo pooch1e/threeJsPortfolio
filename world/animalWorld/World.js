@@ -3,11 +3,10 @@
  * environment once the GLTF models have loaded, then drives the fox's
  * animation mixer each frame.
  */
-import { Mesh, BoxGeometry, MeshStandardMaterial } from 'three';
 import { Environment } from './Environment.js';
 import { Floor } from './Floor.js';
-import { Fox } from './Fox.js';
-import { Rat } from './Rat.js';
+import { createFox } from './createFox.js';
+import { createRat } from './createRat.js';
 export class World {
   constructor(experience) {
     this.experience = experience;
@@ -16,24 +15,15 @@ export class World {
 
     this.resources.on('ready', () => {
       this.floor = new Floor(experience);
-      this.fox = new Fox(experience);
-      this.rat = new Rat(experience);
+      this.fox = createFox({scene: this.scene, resources: this.resources, debug: this.experience.debug})
+      this.rat = createRat({scene: this.scene, resources: this.resources});
       this.environment = new Environment(experience);
     });
   }
 
-  setMesh() {
-    const testMesh = new Mesh(
-      new BoxGeometry(1, 1, 1),
-      new MeshStandardMaterial()
-    );
-
-    this.scene.add(testMesh);
-  }
-
-  update() {
+  update(time) {
     if (this.fox) {
-      this.fox.update();
+      this.fox?.update(time);
     }
   }
 
