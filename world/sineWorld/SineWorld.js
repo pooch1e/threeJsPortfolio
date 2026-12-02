@@ -3,7 +3,6 @@
  * renders a point cloud along an animated sine wave.
  */
 import { createSineWave } from "./actors/createSineWave";
-import SinePoints from "./SineWave";
 export default class SineWorld {
   constructor(experience) {
     this.experience = experience;

@@ -32,10 +32,10 @@ export default defineConfig({
           // Each world experience as its own async chunk
           'world-animal': [
             './world/animalWorld/ModelExperience.js',
-            './world/animalWorld/Environment.js',
-            './world/animalWorld/Floor.js',
-            './world/animalWorld/Fox.js',
-            './world/animalWorld/Rat.js',
+            './world/animalWorld/actors/createEnvironment.js',
+            './world/animalWorld/actors/createFloor.js',
+            './world/animalWorld/actors/createFox.js',
+            './world/animalWorld/actors/createRat.js',
             './world/animalWorld/World.js',
           ],
           'world-portal': [
@@ -48,7 +48,7 @@ export default defineConfig({
             './world/pointCloudWorld/PointExperience.js',
           ],
           'world-sine': [
-            './world/sineWorld/SineWave.js',
+            './world/sineWorld/actors/createSineWave.js',
             './world/sineWorld/SineExperience.js',
           ],
           'world-tilefield': [
