@@ -1,4 +1,5 @@
 import { AnimationMixer } from "three";
+import { disposeScene } from "../utils/disposeScene";
 
 export const createFox = ({ scene, resources, debug}) => {
   let debugFolder;
@@ -65,5 +66,9 @@ export const createFox = ({ scene, resources, debug}) => {
         animationMixer.update(time.deltaTime * 0.001);
       }
     },
+    destroy() {
+      scene.remove(model)
+      disposeScene(model)
+    }
   };
 };

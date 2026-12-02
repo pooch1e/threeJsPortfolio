@@ -3,8 +3,8 @@
  * environment once the GLTF models have loaded, then drives the fox's
  * animation mixer each frame.
  */
-import { Environment } from './Environment.js';
-import { Floor } from './Floor.js';
+import { createEnvironment } from './createEnvironment.js';
+import { createFloor } from './createFloor.js';
 import { createFox } from './createFox.js';
 import { createRat } from './createRat.js';
 export class World {
@@ -14,17 +14,16 @@ export class World {
     this.resources = experience.resources;
 
     this.resources.on('ready', () => {
-      this.floor = new Floor(experience);
-      this.fox = createFox({scene: this.scene, resources: this.resources, debug: this.experience.debug})
-      this.rat = createRat({scene: this.scene, resources: this.resources});
-      this.environment = new Environment(experience);
+      const { scene, resources, debug } = experience;
+      this.floor = createFloor({ scene, resources });
+      this.fox = createFox({ scene, resources, debug });
+      this.rat = createRat({ scene, resources });
+      this.environment = createEnvironment({ scene, resources, debug });
     });
   }
 
   update(time) {
-    if (this.fox) {
-      this.fox?.update(time);
-    }
+    this.fox?.update(time);
   }
 
   // Unsubscribing matters more than the child cleanup: leaving the route
