@@ -3,17 +3,17 @@
  * environment once the GLTF models have loaded, then drives the fox's
  * animation mixer each frame.
  */
-import { createEnvironment } from './createEnvironment.js';
-import { createFloor } from './createFloor.js';
-import { createFox } from './createFox.js';
-import { createRat } from './createRat.js';
+import { createEnvironment } from "./actors/createEnvironment.js";
+import { createFloor } from "./actors/createFloor.js";
+import { createFox } from "./actors/createFox.js";
+import { createRat } from "./actors/createRat.js";
 export class World {
   constructor(experience) {
     this.experience = experience;
     this.scene = experience.scene;
     this.resources = experience.resources;
 
-    this.resources.on('ready', () => {
+    this.resources.on("ready", () => {
       const { scene, resources, debug } = experience;
       this.floor = createFloor({ scene, resources });
       this.fox = createFox({ scene, resources, debug });
@@ -30,7 +30,7 @@ export class World {
   // before resources finish would otherwise let 'ready' build objects into
   // an already-disposed scene and GUI.
   destroy() {
-    this.resources.off('ready');
+    this.resources.off("ready");
     this.floor?.destroy?.();
     this.fox?.destroy?.();
     this.rat?.destroy?.();

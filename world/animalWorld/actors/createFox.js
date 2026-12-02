@@ -1,5 +1,5 @@
 import { AnimationMixer } from "three";
-import { disposeScene } from "../utils/disposeScene";
+import { disposeScene } from "../../utils/disposeScene";
 
 export const createFox = ({ scene, resources, debug}) => {
   let debugFolder;

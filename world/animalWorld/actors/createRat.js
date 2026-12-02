@@ -1,5 +1,5 @@
 import { SRGBColorSpace } from 'three';
-import { disposeScene } from '../utils/disposeScene';
+import { disposeScene } from '../../utils/disposeScene';
 
 export const createRat = ({ scene, resources }) => {
   // get rat textures/models
