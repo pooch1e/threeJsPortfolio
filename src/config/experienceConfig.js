@@ -37,6 +37,7 @@ export const experiences = [
     order: "006",
     slug: "sineWave",
     name: "Sines",
+    options: { inspector: true },
     load: () => import("../../world/sineWorld/SineExperience").then((m) => m.SineExperience),
   },
   {

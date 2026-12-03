@@ -4,9 +4,9 @@
  * position is computed entirely on the GPU from its instance index.
  */
 import { PointsNodeMaterial, Sprite } from "three/webgpu";
-import { color, float, instanceIndex, sin, time, uniform, vec3 } from "three/tsl";
+import { checker, color, float, instanceIndex, sin, time, uniform, uv, vec3 } from "three/tsl";
 
-export const createSineWave = ({ scene, params }) => {
+export const createSineWave = ({ scene, params, inspector }) => {
   const { count, size, amplitude, frequency, speed } = params;
 
   const amplitudeUniform = uniform(amplitude);
@@ -21,9 +21,17 @@ export const createSineWave = ({ scene, params }) => {
   material.size = size;
   material.sizeAttenuation = false;
   material.colorNode = color("red");
+  material.opacityNode = checker(uv().mul(4))
   material.positionNode = vec3(x, y, 0);
 
-  // WebGpu only honours sprites if you want points with sizes
+  //debug 
+  const gui = inspector.createParameters('Points Uniforms')
+  gui.add(amplitudeUniform, 'value', 1, 3, 0.2).name('amplitude')
+  gui.add(frequencyUniform, 'value', 1, 5, 0.2).name('frequency')
+  gui.add(speedUniform, 'value', 1, 5, 0.1).name('speed')
+  
+
+  // WebGpu only honours sprites if you want points with sizes, points only renders pixel with size of 1 (tiny)
   const points = new Sprite(material);
   points.count = count;
   points.frustumCulled = false;
