@@ -42,7 +42,7 @@ export default function ExperienceView() {
   return (
     <>
       <ExperienceChrome />
-      <ExperienceCanvas experienceClass={ExpClass} className={cfg.className} />
+      <ExperienceCanvas experienceClass={ExpClass} className={cfg.className} options={cfg.options} />
     </>
   );
 }

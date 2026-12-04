@@ -2,12 +2,22 @@
  * Composition root for the Sine scene. Owns the SinePoints object that
  * renders a point cloud along an animated sine wave.
  */
-import SinePoints from './SineWave';
+import { createSineWave } from "./actors/createSineWave";
 export default class SineWorld {
   constructor(experience) {
     this.experience = experience;
     this.scene = experience.scene;
-    this.sine = new SinePoints(experience);
+    this.sine = createSineWave({
+      scene: this.scene,
+      inspector: experience.renderer.renderer.inspector,
+      params: {
+        count: 100,
+        size: 25,
+        amplitude: 2,
+        frequency: 2,
+        speed: 1,
+      },
+    });
   }
 
   update(time) {
