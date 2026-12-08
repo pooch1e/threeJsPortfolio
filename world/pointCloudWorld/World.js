@@ -11,18 +11,7 @@ export class World {
     this.experience = experience;
     this.scene = experience.scene;
 
-    // this.setEnvironment(); commented out until environment added
-
     this.point = new Point(experience);
-  }
-
-  setMesh() {
-    this.testMesh = new Mesh(
-      new BoxGeometry(1, 1, 1),
-      new MeshBasicMaterial()
-    );
-
-    this.scene.add(this.testMesh);
   }
 
   update(time) {
