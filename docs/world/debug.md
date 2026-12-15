@@ -48,7 +48,7 @@ Every `World`/object class that wants tweakable values follows the same shape:
 6. If changing the value requires regenerating geometry, `onChange`/`onFinishChange` calls a rebuild method rather than mutating in place; if it's a cheap material property, the callback mutates the live object directly (e.g. `this.material.size = this.params.size`).
 7. On teardown, `destroy()` calls `this.debugFolder.destroy()` (guarded by `if (this.debugFolder)`) to remove the folder from the shared `GUI`.
 
-Reference implementations: `world/pointCloudWorld/Point.js` (`setDebug()` ~line 190, `updateGeometry()` rebuild ~line 134) and `world/shaderTestWorld/Galaxy.js` (`setDebug()` ~line 130, `setShader()` rebuild ~line 29).
+Reference implementations: `world/pointCloudWorld/actors/createPointCloud.js` (`setDebug()`, `buildCloud()` rebuild) and `world/shaderTestWorld/Galaxy.js` (`setDebug()` ~line 130, `setShader()` rebuild ~line 29).
 
 ### `onChange` vs `onFinishChange`
 

@@ -1,11 +1,12 @@
 /**
- * Entry point for the Point Cloud scene. Opts into audio so the cloud can read
- * its height from the spectrum and rewire its connections on the beat.
+ * Entry point for the Point Cloud scene, rendered on WebGPU. Opts into audio
+ * so the cloud can read its height from the spectrum and rewire its
+ * connections on the beat.
  */
-import { BaseExperience } from "../BaseExperience.js";
+import { TslBaseExperience } from "../../tslWorld/TslBaseExperience.js";
 import { World } from "./World.js";
 
-export class PointExperience extends BaseExperience {
+export class PointExperience extends TslBaseExperience {
   createWorld() {
     return new World(this);
   }

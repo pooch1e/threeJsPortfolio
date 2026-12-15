@@ -1,34 +1,40 @@
 /**
- * Composition root for the Point Cloud scene. Owns the Point object that
+ * Composition root for the Point Cloud scene. Owns the point cloud actor that
  * renders the animated points and their random line connections.
  */
-import { Mesh, BoxGeometry, MeshBasicMaterial } from 'three';
-import { Point } from './Point';
-
+import { createPointCloud } from "./actors/createPointCloud";
 
 export class World {
   constructor(experience) {
     this.experience = experience;
     this.scene = experience.scene;
 
-    this.point = new Point(experience);
+    this.pointCloud = createPointCloud({
+      scene: this.scene,
+      audio: experience.audio,
+      debug: experience.debug,
+      params: {
+        count: 1000,
+        size: 0.05,
+        color: 0xffffff,
+        scale: 0.01,
+        bandCount: 64,
+        audioGain: 3,
+        sineAmplitude: 0.5,
+        connectionsPerPoint: 1,
+        lineColor: 0xffffff,
+        lineOpacity: 0.3,
+        chanceToConnect: 0.5,
+        rewiresPerBeat: 40,
+      },
+    });
   }
 
   update(time) {
-    if (this.point) {
-      this.point.update(time);
-    }
+    this.pointCloud?.update(time);
   }
 
   destroy() {
-    if (this.point) {
-      this.point.destroy();
-    }
-
-    if (this.testMesh) {
-      this.scene.remove(this.testMesh);
-      this.testMesh.geometry.dispose();
-      this.testMesh.material.dispose();
-    }
+    this.pointCloud?.destroy();
   }
 }
