@@ -1,28 +1,35 @@
 /**
- * ProjectCard — clickable tile on the home menu that triggers the
- * pixelated page transition before navigating into a world scene.
+ * ProjectCard — one entry in the experiment index. A real link, so it can be
+ * opened in a new tab, that plays the page transition on a plain click and asks
+ * the page to preview its experiment while hovered or focused.
  */
-import { transitionStore } from '../store/transitionStore';
+import { Link } from "react-router-dom";
+import { transitionStore } from "../store/transitionStore";
 
-export default function ProjectCard({ project }) {
+const isPlainClick = (event) =>
+  event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+
+export default function ProjectCard({ project, onPreview }) {
   const setTargetPath = transitionStore((s) => s.setTargetPath);
   const path = `/experience/${project.slug}`;
 
+  const handleClick = (event) => {
+    if (!isPlainClick(event)) return;
+    event.preventDefault();
+    setTargetPath(path);
+  };
+
   return (
-    <button
-      type="button"
-      onClick={() => setTargetPath(path)}
-      className="block group cursor-pointer w-full text-left focus-visible:outline-none focus-visible:shadow-[var(--shadow-focus)]"
+    <Link
+      to={path}
+      onClick={handleClick}
+      onPointerEnter={() => onPreview?.(project.slug)}
+      onFocus={() => onPreview?.(project.slug)}
+      onBlur={() => onPreview?.(null)}
+      className="experiment-link font-offbit"
     >
-      <div className="flex items-center gap-11 px-4 py-5 place-self-center">
-        <span className="font-offbit text-400 tracking-widest text-[var(--object-alt)] group-hover:text-accent transition-colors w-10 shrink-0">
-          {project.order}
-        </span>
-        <span className="font-offbit text-400 text-[var(--object-alt)] group-hover:text-accent transition-colors flex-1 min-w-0 break-words">
-          {project.name}
-        </span>
-      </div>
-      <div className=" w-full border-b" />
-    </button>
+      <span className="experiment-order">{project.order}</span>
+      <span className="experiment-name">{project.name}</span>
+    </Link>
   );
 }

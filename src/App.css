@@ -190,6 +190,104 @@
     transition-duration: var(--duration-modal);
   }
 
+  .dot-field {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    mask-image: linear-gradient(to bottom, #000 260px, transparent 320px);
+  }
+
+  .field-content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    min-height: 100svh;
+    padding: 19rem var(--space-6) var(--space-12);
+  }
+
+  .splash-title {
+    font-size: clamp(2rem, 11.4vw, 3.5rem);
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--text-primary);
+  }
+
+  .experiment-list {
+    border-top: 1px solid var(--text-color-dark);
+  }
+
+  .experiment-link {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-6);
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--color-bg-light);
+    font-size: var(--font-size-300);
+    line-height: var(--line-height-tight);
+    color: var(--object-alt);
+    transition:
+      color 150ms ease,
+      opacity 150ms ease;
+  }
+
+  .experiment-order {
+    width: 3.5rem;
+    flex-shrink: 0;
+    color: var(--text-color-dark);
+  }
+
+  .experiment-name {
+    transition: transform 200ms var(--ease-out);
+  }
+
+  .experiment-link:focus-visible {
+    outline: 2px solid var(--object-alt);
+    outline-offset: 2px;
+    color: var(--text-primary);
+  }
+
+  .experiment-link:active .experiment-name {
+    transform: scale(0.97);
+    transform-origin: left;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .experiment-list:hover .experiment-link:not(:hover) {
+      opacity: 0.45;
+    }
+
+    .experiment-link:hover {
+      color: var(--text-primary);
+    }
+
+    .experiment-link:hover .experiment-name {
+      transform: translateX(8px);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .dot-field {
+      position: fixed;
+      mask-image: linear-gradient(to right, rgb(0 0 0 / 0.16) 36%, #000 46%);
+    }
+
+    .field-content {
+      justify-content: center;
+      width: 40%;
+      min-width: 21rem;
+      max-width: 34rem;
+      padding: var(--space-10) 0 var(--space-10) clamp(var(--space-6), 5vw, 5rem);
+    }
+
+    .splash-title {
+      font-size: clamp(2.4rem, 4.2vw, 4.5rem);
+    }
+  }
+
   .pop-in {
     animation: pop-in 240ms var(--ease-out) both;
   }
@@ -210,6 +308,11 @@
 
   .pop-in {
     animation-name: pop-in-fade;
+  }
+
+  .experiment-link .experiment-name,
+  .experiment-link:hover .experiment-name {
+    transform: none;
   }
 
   button:not(:disabled):active,
