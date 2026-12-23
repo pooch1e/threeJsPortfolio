@@ -2,7 +2,9 @@
  * Resources — loads the asset list it is given (GLTF, textures, HDR, cube
  * and texture arrays), exposing them on `items` and emitting 'ready' once
  * every source has resolved. Failed loads resolve as null so one bad asset
- * cannot stall the scene.
+ * cannot stall the scene. 'ready' fires once and is not replayed, so anything
+ * that may subscribe after loading (every WebGPU scene, whose world waits for
+ * the renderer) goes through whenReady().
  */
 import EventEmitter from './EventEmitter.js';
 import { TextureLoader, CubeTextureLoader } from 'three';
@@ -23,6 +25,11 @@ export class Resources extends EventEmitter {
     this.setLoaders();
 
     this.startLoading();
+  }
+
+  whenReady(callback) {
+    if (this.isReady) callback();
+    else this.on('ready', callback);
   }
 
   setLoaders() {

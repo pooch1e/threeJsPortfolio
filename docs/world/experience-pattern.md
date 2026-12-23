@@ -99,6 +99,6 @@ The bottom of the chain — takes config (`{ world, xOffset, xWidth, ... }`), pu
 
 ## Variant: scenes with real asset loading
 
-`portalWorld` and `animalWorld` follow the identical chain but swap the `resources` stub for a real [`Resources`](resources.md) instance and defer scene construction until its `'ready'` event fires. See `world/portalWorld/{PortalExperience,World,Portal}.js` or `world/animalWorld/{ModelExperience,World,Fox,Rat,Floor,Environment}.js` for that variant end to end.
+`portalWorld` and `animalWorld` follow the identical chain but swap the `resources` stub for a real [`Resources`](resources.md) instance and defer scene construction until its `'ready'` event fires. See `world/portalWorld/{PortalExperience,World}.js` and its `actors/` or `world/animalWorld/{ModelExperience,World,Fox,Rat,Floor,Environment}.js` for that variant end to end.
 
 See [scenes.md](scenes.md) for the full list of scenes and how each one varies on this pattern, and [index.md](index.md) for the top-level overview.

@@ -52,8 +52,8 @@ this.resource = this.world.resources.items.foxModel;
 ```
 
 ```js
-// world/portalWorld/Portal.js
-// reads portalModel, portalMap
+// world/portalWorld/actors/createPortalModel.js
+const model = resources.items.portalModel?.scene;
 ```
 
 ```js
@@ -74,6 +74,8 @@ A scene's `World` constructor takes one of two paths:
   Used by: `portalWorld`, `animalWorld`, `shaderTestWorld` (in its `World`, not its `Experience`), `flowerWorld`.
 
 - **Stub `EventEmitter`** — `this.resources = new EventEmitter()`, used purely to keep the constructor signature consistent across scenes even though nothing is ever loaded or triggered. Used by scenes with no external assets: `rectPerception`, `pointCloudWorld`, `sineWorld`, `asciiWorld`, and `shaderTestWorld`'s `Experience` itself (its `World` swaps in the real `Resources`).
+
+`'ready'` fires once and is never replayed. WebGPU scenes build their `World` only after the renderer has initialised, by which time a warm cache may already have finished loading, so they subscribe with `resources.whenReady(callback)`, which runs the callback at once if loading is done.
 
 If you're adding a new scene, check whether it needs external assets before deciding which path to take — the stub keeps the constructor shape identical, so switching later is a small change, not a rewrite.
 

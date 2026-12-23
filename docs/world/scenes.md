@@ -6,7 +6,7 @@ Eight scene directories exist under `world/` (excluding shared `world/objects/`,
 
 2. **`pointCloudWorld`** (route `/pointCloud`) — `PointExperience` → `World` → `Point`. A `Points` cloud (1000 pts) perturbed with Perlin/Improved noise, plus a randomly-reconnecting `LineSegments` network; animates by oscillating point Y positions and rewiring line endpoints each tick. No external assets.
 
-3. **`portalWorld`** (route `/portalblend`) — `PortalExperience` → `World` (real [`Resources`](resources.md)) → `Portal`. Loads a baked "portal" GLTF model + baked texture, adds an `RectAreaLight`, and a custom-shader `Points` "fireflies" effect.
+3. **`portalWorld`** (route `/portalblend`) — `PortalExperience` (WebGPU, loads only `portalModel`) → `World` (real [`Resources`](resources.md)) → `createPortalModel`, `createPortalLight` (a diffuse-only `RectAreaLight`) and `createFireflies` (additive TSL sprites).
 
 4. **`asciiWorld`** (route `/ascii`) — `AsciiExperience` (adds `Mouse` + `stats.js` FPS panel) → `World` → `Ascii`. Full-screen shader effect rendering a grid of glyphs (ASCII-art look) via a `DataTexture` glyph atlas and custom GLSL, with mouse-driven ripple interaction.
 

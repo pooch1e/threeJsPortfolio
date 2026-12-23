@@ -3,23 +3,47 @@
  * WebGPURenderer behind the same resize()/update() surface and exposes a
  * `ready` promise that resolves once the async device setup has finished;
  * nothing may render before then.
+ *
+ * `directOutput` tone-maps and encodes inside each material, the way
+ * WebGLRenderer does, instead of in a final full-screen pass. Transparent
+ * edges and additive glows then blend in display space, so scenes ported from
+ * WebGL keep their look. Scenes using it set their backdrop through
+ * setClearColor(), which leaves the colour untouched by tone mapping.
  */
-import { WebGPURenderer, CineonToneMapping, InspectorBase } from 'three/webgpu';
+import {
+  WebGPURenderer,
+  CineonToneMapping,
+  Color,
+  DirectRenderPipeline,
+  InspectorBase,
+  LinearSRGBColorSpace,
+  NoToneMapping,
+} from 'three/webgpu';
 import { Inspector } from 'three/addons/inspector/Inspector.js'
 
 export class TslRenderer {
-  constructor({ canvas, sizes, scene, camera, forceWebGL = false, inspector = false }) {
+  constructor({
+    canvas,
+    sizes,
+    scene,
+    camera,
+    forceWebGL = false,
+    inspector = false,
+    toneMapping = CineonToneMapping,
+    directOutput = false,
+  }) {
     this.canvas = canvas;
     this.sizes = sizes;
     this.scene = scene;
     this.camera = camera;
+    this.directOutput = directOutput;
 
     this.renderer = new WebGPURenderer({
       canvas: this.canvas,
       antialias: true,
       forceWebGL,
     });
-    this.renderer.toneMapping = CineonToneMapping;
+    this.renderer.toneMapping = toneMapping;
     this.renderer.toneMappingExposure = 1.75;
     this.renderer.setPixelRatio(this.sizes.pixelRatio);
     this.renderer.setSize(this.sizes.width, this.sizes.height);
@@ -32,7 +56,29 @@ export class TslRenderer {
 
       this.renderer.inspector = new Inspector();
     }
+    if (this.directOutput) await this.initDirectOutput();
+    else await this.renderer.init();
+  }
+
+  async initDirectOutput() {
+    const { toneMapping, outputColorSpace } = this.renderer;
+
+    // The WebGL fallback only asks for an antialiased canvas when no output
+    // pass looks necessary at init, so the output settings are held back
+    this.renderer.toneMapping = NoToneMapping;
+    this.renderer.outputColorSpace = LinearSRGBColorSpace;
     await this.renderer.init();
+    this.renderer.toneMapping = toneMapping;
+    this.renderer.outputColorSpace = outputColorSpace;
+
+    this.pipeline = new DirectRenderPipeline(this.renderer);
+  }
+
+  setClearColor(color) {
+    const clearColor = new Color(color);
+    // Clears bypass the materials, and with them the output encoding
+    if (this.directOutput) clearColor.convertLinearToSRGB();
+    this.renderer.setClearColor(clearColor, 1);
   }
 
   resize() {
@@ -42,6 +88,7 @@ export class TslRenderer {
 
   dispose() {
     this.detachInspector();
+    this.pipeline?.dispose();
 
     // The WebGL fallback backend calls loseContext() on dispose. A StrictMode remount reuses the same attached canvas, so disposing here would kill the context the next renderer is drawing to.
     this.ready.then(() => {
@@ -65,6 +112,11 @@ export class TslRenderer {
   }
 
   update() {
+    if (this.pipeline) {
+      this.pipeline.render(this.scene, this.camera.perspectiveCamera);
+      return;
+    }
+
     this.renderer.render(this.scene, this.camera.perspectiveCamera);
   }
 }
