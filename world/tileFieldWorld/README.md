@@ -78,17 +78,18 @@ the field runs edge to edge.
 ## Architecture
 
 ```
-TileFieldExperience  orthographic camera, olive background, tile textures only
-  └── World          owns params, builds TileField once resources are ready
-        └── TileField  one InstancedMesh per rule, all sharing one PlaneGeometry
+TileFieldExperience      WebGPU, orthographic camera, tile textures only
+  └── World              owns params and backdrop, builds the field once loaded
+        └── createTileField  one Mesh per rule, all sharing one instanced geometry
 ```
 
 The grid lives in **cell units**: the orthographic frustum is sized so one world
 unit is exactly one cell, which makes the cursor-to-cell mapping plain
 arithmetic (`utils/tileFieldHelpers.js`, unit tested).
 
-Every rule is one `InstancedMesh` with one instance per cell, and its own
-`ShaderMaterial` uniforms. The *vertex* shader evaluates the noise for its cell,
+Every rule is one `Mesh` over a shared `InstancedBufferGeometry` with one
+instance per cell, and its own TSL material and uniforms. The *vertex* stage
+evaluates the noise for its cell,
 applies the cursor offsets, tests its band, and collapses the vertex behind the
 far plane on a miss — so nothing about the field is recomputed in JavaScript and
 the cursor is a single uniform write. `renderOrder` matches rule order, since the
@@ -96,14 +97,14 @@ original's later rules paint over earlier ones.
 
 Instances are allocated once for a generous ceiling and resize only changes
 `instanceCount` and the grid uniforms. Note that instances are **not** frustum
-culled individually — an `InstancedMesh` is culled as a whole — so surplus
+culled individually, so surplus
 instances cost a vertex shader invocation each, which is why the band test lives
 in the vertex stage.
 
 ## Tuning
 
 The band constants here are **not** the original's. This scene uses a single
-octave of `perlinClassic3D`, whereas p5's `noise()` is four octaves with 0.5
+octave of `perlinClassic3D` (`world/shaders/tsl/`), whereas p5's `noise()` is four octaves with 0.5
 falloff, so the value distribution is much wider and the original's thresholds do
 not transfer.
 
