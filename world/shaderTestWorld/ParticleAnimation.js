@@ -42,7 +42,7 @@ export default class ParticleAnimation {
   }
 
   setupMouseEvents() {
-    this.handleMouseMove = (position, event) => {
+    this.handleMouseMove = (position) => {
       // Save normalized screen coordinates for raycaster
       this.displacementParams.screenCursor.copy(position);
     };
@@ -115,7 +115,7 @@ export default class ParticleAnimation {
     this.scene.add(this.interactivePlane);
   }
 
-  update(time) {
+  update() {
     if (this.raycaster && this.interactivePlane) {
       const camera =
         this.world.experience.camera.instance ||

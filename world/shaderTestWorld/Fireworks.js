@@ -178,11 +178,7 @@ export default class Fireworks {
     }
   }
 
-  update(time) {
-    if (this.time) {
-      console.log('time test');
-    }
-  }
+  update() {}
 
   destroy() {
     // Remove click event listener

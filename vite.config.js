@@ -1,4 +1,8 @@
-import { defineConfig } from 'vite';
+/**
+ * Vite and Vitest config for the frontend: React, GLSL imports, vendor chunk
+ * splitting, and the jsdom test environment.
+ */
+import { configDefaults, defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import glsl from 'vite-plugin-glsl';
 
@@ -8,6 +12,8 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: './src/test/setup.js',
+    // The Worker suite runs in workerd through its own config (cd worker && npm test)
+    exclude: [...configDefaults.exclude, 'worker/**'],
   },
   plugins: [
     react(),
@@ -23,48 +29,10 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          // Core vendor — loaded once, cached long-term
           'vendor-three': ['three'],
           'vendor-react': ['react', 'react-dom', 'react-router-dom'],
           'vendor-gsap': ['gsap'],
           'vendor-csm': ['three-custom-shader-material'],
-
-          // Each world experience as its own async chunk
-          'world-animal': [
-            './world/animalWorld/ModelExperience.js',
-            './world/animalWorld/actors/createEnvironment.js',
-            './world/animalWorld/actors/createFloor.js',
-            './world/animalWorld/actors/createFox.js',
-            './world/animalWorld/actors/createRat.js',
-            './world/animalWorld/World.js',
-          ],
-          'world-portal': [
-            './world/portalWorld/Portal.js',
-            './world/portalWorld/PortalExperience.js',
-          ],
-          'world-pointcloud': [
-            './world/pointCloudWorld/Point.js',
-            './world/pointCloudWorld/World.js',
-            './world/pointCloudWorld/PointExperience.js',
-          ],
-          'world-sine': [
-            './world/sineWorld/actors/createSineWave.js',
-            './world/sineWorld/SineExperience.js',
-          ],
-          'world-tilefield': [
-            './world/tileFieldWorld/TileField.js',
-            './world/tileFieldWorld/World.js',
-            './world/tileFieldWorld/TileFieldExperience.js',
-          ],
-          'world-ascii': [
-            './world/asciiWorld/Ascii.js',
-            './world/asciiWorld/AsciiExperience.js',
-          ],
-          // Shader world modules are already dynamically imported via shaderConfig.js
-          // so they will naturally split — only the experience shell goes here
-          'world-shader': [
-            './world/shaderTestWorld/ShaderExperience.js',
-          ],
         },
       },
     },
