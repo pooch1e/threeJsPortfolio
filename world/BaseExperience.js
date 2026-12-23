@@ -15,6 +15,9 @@
  *   setupUtils()      per-scene extras assigned onto `this` (e.g. this.mouse)
  *   createWorld()     required — returns the scene's World
  *   initWorld()       override to defer world construction (e.g. until 'ready')
+ *
+ * `options.onError` receives a failure from a deferred start, which would
+ * otherwise leave a blank canvas and no explanation.
  */
 import { Scene } from "three";
 import { Sizes } from "./utils/Sizes.js";
@@ -61,7 +64,7 @@ export class BaseExperience {
     this.setupUtils();
 
     if (this.renderer.ready) {
-      this.renderer.ready.then(() => this.start());
+      this.renderer.ready.then(() => this.start()).catch((error) => this.fail(error));
     } else {
       this.start();
     }
@@ -78,6 +81,12 @@ export class BaseExperience {
     this.time.on("tick", () => {
       this.update();
     });
+  }
+
+  fail(error) {
+    if (this.destroyed) return;
+    if (this.options.onError) this.options.onError(error);
+    else console.error(error);
   }
 
   createRenderer() {

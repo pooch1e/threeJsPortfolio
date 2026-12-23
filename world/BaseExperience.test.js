@@ -8,7 +8,7 @@ import { Resources } from './utils/Resources';
 
 const sources = [{ name: 'model', type: 'stubbed', path: '/model.glb' }];
 
-const createExperience = (rendererReady) => {
+const createExperience = (rendererReady, options) => {
   const buildContent = vi.fn();
 
   class StubExperience extends BaseExperience {
@@ -35,7 +35,7 @@ const createExperience = (rendererReady) => {
     }
   }
 
-  const experience = new StubExperience(document.createElement('canvas'));
+  const experience = new StubExperience(document.createElement('canvas'), options);
   const finishLoading = () => experience.resources.sourceLoaded(sources[0], {});
 
   return { experience, buildContent, finishLoading };
@@ -103,5 +103,26 @@ describe('BaseExperience start-up', () => {
     await rendererReady;
 
     expect(buildContent).not.toHaveBeenCalled();
+  });
+
+  it('reports a renderer that fails to start', async () => {
+    const onError = vi.fn();
+    const failure = new Error('no adapter');
+    const { experience, buildContent } = createExperience(Promise.reject(failure), { onError });
+    running = experience;
+
+    await vi.waitFor(() => expect(onError).toHaveBeenCalledWith(failure));
+    expect(buildContent).not.toHaveBeenCalled();
+  });
+
+  it('stays quiet when it fails after being destroyed', async () => {
+    const onError = vi.fn();
+    const { experience } = createExperience(Promise.reject(new Error('late')), { onError });
+
+    experience.destroy();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(onError).not.toHaveBeenCalled();
   });
 });

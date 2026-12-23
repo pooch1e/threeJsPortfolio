@@ -1,11 +1,12 @@
 /**
  * App — route table and auth guards. Restores the session on load, sets the
  * per-route document title, and lazy-loads everything the login page does not
- * need so a first visit downloads no Three.js.
+ * need so a first visit downloads no Three.js. The pages and the transition
+ * overlay have separate error boundaries, so a decoration cannot take down login.
  */
 import "./App.css";
 import { lazy, Suspense } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { apiClient } from "./utils/api";
 import { userLoginStore } from "./store/user";
@@ -14,6 +15,9 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import PublicOnlyRoute from "./components/PublicOnlyRoute";
 import AdminRoute from "./components/AdminRoute";
 import LoadingOverlay from "./components/LoadingOverlay";
+import ErrorBoundary from "./components/ErrorBoundary";
+import InstantTransition from "./components/InstantTransition";
+import PageError from "./components/PageError";
 import { useRouteTitle } from "./hooks/useRouteTitle";
 
 import Login from "./pages/LoginPage";
@@ -39,6 +43,8 @@ function App() {
   const setLoaded = userLoginStore((s) => s.setLoaded);
   const logout = userLoginStore((s) => s.logout);
 
+  const { pathname } = useLocation();
+
   useRouteTitle();
 
   useEffect(() => {
@@ -62,68 +68,72 @@ function App() {
   return (
     <>
       {isAuthenticated && (
-        <Suspense fallback={null}>
-          <TransitionOverlay />
-        </Suspense>
+        <ErrorBoundary fallback={<InstantTransition />}>
+          <Suspense fallback={null}>
+            <TransitionOverlay />
+          </Suspense>
+        </ErrorBoundary>
       )}
-      <Routes>
-        <Route element={<ProtectedRoute />}>
+      <ErrorBoundary resetKey={pathname} fallback={<PageError />}>
+        <Routes>
+          <Route element={<ProtectedRoute />}>
+            <Route
+              path="/homepage"
+              element={
+                <Suspense fallback={<LoadingOverlay />}>
+                  <HomePage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/experience/:slug"
+              element={
+                <Suspense fallback={<LoadingOverlay />}>
+                  <ExperienceView />
+                </Suspense>
+              }
+            />
+          </Route>
+          <Route element={<AdminRoute />}>
+            <Route
+              path="/admin"
+              element={
+                <Suspense fallback={<LoadingOverlay />}>
+                  <AdminDashboardPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/admin/users/:id"
+              element={
+                <Suspense fallback={<LoadingOverlay />}>
+                  <AdminUserDetailPage />
+                </Suspense>
+              }
+            />
+          </Route>
           <Route
-            path="/homepage"
+            path="/tests"
             element={
               <Suspense fallback={<LoadingOverlay />}>
-                <HomePage />
+                <HiddenShaderTestPage />
               </Suspense>
             }
-          />
-          <Route
-            path="/experience/:slug"
-            element={
-              <Suspense fallback={<LoadingOverlay />}>
-                <ExperienceView />
-              </Suspense>
-            }
-          />
-        </Route>
-        <Route element={<AdminRoute />}>
-          <Route
-            path="/admin"
-            element={
-              <Suspense fallback={<LoadingOverlay />}>
-                <AdminDashboardPage />
-              </Suspense>
-            }
-          />
-          <Route
-            path="/admin/users/:id"
-            element={
-              <Suspense fallback={<LoadingOverlay />}>
-                <AdminUserDetailPage />
-              </Suspense>
-            }
-          />
-        </Route>
-        <Route
-          path="/tests"
-          element={
-            <Suspense fallback={<LoadingOverlay />}>
-              <HiddenShaderTestPage />
-            </Suspense>
-          }
-        ></Route>
-        {/* No header/footer — redirect away if already logged in */}
-        <Route element={<PublicOnlyRoute />}>
-          <Route
-            path="/signup"
-            element={
-              <Suspense fallback={<LoadingOverlay />}>
-                <SignUpPage />
-              </Suspense>
-            }
-          />
-          <Route path="/" element={<Login />} />
-        </Route>
-      </Routes>
+          ></Route>
+          {/* No header/footer — redirect away if already logged in */}
+          <Route element={<PublicOnlyRoute />}>
+            <Route
+              path="/signup"
+              element={
+                <Suspense fallback={<LoadingOverlay />}>
+                  <SignUpPage />
+                </Suspense>
+              }
+            />
+            <Route path="/" element={<Login />} />
+          </Route>
+        </Routes>
+      </ErrorBoundary>
     </>
   );
 }
