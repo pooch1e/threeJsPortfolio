@@ -1,0 +1,6 @@
+# /admin and /tests are kept out of search by X-Robots-Tag: noindex in _headers.
+# Do not Disallow them here: a crawler that may not fetch a page never sees its noindex.
+User-agent: *
+Allow: /
+
+Sitemap: https://arczpng.com/sitemap.xml

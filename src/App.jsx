@@ -1,6 +1,6 @@
 /**
- * App — route table and auth guards. Restores the session on load and
- * lazy-loads everything the login page does not
+ * App — route table and auth guards. Restores the session on load, sets the
+ * per-route document title, and lazy-loads everything the login page does not
  * need so a first visit downloads no Three.js.
  */
 import "./App.css";
@@ -14,6 +14,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import PublicOnlyRoute from "./components/PublicOnlyRoute";
 import AdminRoute from "./components/AdminRoute";
 import LoadingOverlay from "./components/LoadingOverlay";
+import { useRouteTitle } from "./hooks/useRouteTitle";
 
 import Login from "./pages/LoginPage";
 
@@ -37,6 +38,8 @@ function App() {
   const setIsAdmin = userLoginStore((s) => s.setIsAdmin);
   const setLoaded = userLoginStore((s) => s.setLoaded);
   const logout = userLoginStore((s) => s.logout);
+
+  useRouteTitle();
 
   useEffect(() => {
     apiClient("/api/me")
