@@ -3,9 +3,8 @@
  * PerspectiveCamera by default, or an OrthographicCamera when `type` says so,
  * and keeps whichever one it built projecting correctly across resizes.
  *
- * `perspectiveCamera` holds the camera whatever its type: every scene, the
- * Renderer and AudioSource read that property, so it keeps its name rather
- * than renaming the accessor across nine worlds.
+ * `active` is the camera, whatever its type. `perspectiveCamera` is its old
+ * name, which most scenes still use; move them to `active` as you touch them.
  *
  * An orthographic camera is sized by `frustumHeight` in world units, with its
  * width derived from the viewport aspect — so a scene that needs world units
@@ -58,6 +57,10 @@ export class Camera {
       this.controls.enableDamping = true;
       this.controls.dampingFactor = 0.05;
     }
+  }
+
+  get active() {
+    return this.perspectiveCamera;
   }
 
   setFrustumHeight(frustumHeight) {

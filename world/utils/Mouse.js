@@ -66,7 +66,7 @@ export class Mouse extends EventEmitter {
   }
   // default depth - can change
   getWorldPosition(depth = 10) {
-    const camera = this.camera.perspectiveCamera || this.camera.instance;
+    const camera = this.camera.active;
 
     // Create a ray from camera through the mouse position
     this.raycaster.setFromCamera(this.position, camera);
@@ -82,7 +82,7 @@ export class Mouse extends EventEmitter {
 
   // for raycasting
   getIntersects(objects) {
-    const camera = this.camera.perspectiveCamera || this.camera.instance;
+    const camera = this.camera.active;
     this.raycaster.setFromCamera(this.position, camera);
     return this.raycaster.intersectObjects(objects, true);
   }
