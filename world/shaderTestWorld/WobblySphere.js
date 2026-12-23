@@ -1,4 +1,4 @@
-import { DirectionalLight, EquirectangularReflectionMapping, Uniform, Vector2, MeshPhysicalMaterial, MeshDepthMaterial, RGBADepthPacking, IcosahedronGeometry, Mesh, PlaneGeometry, MeshStandardMaterial } from 'three';
+import { DirectionalLight, EquirectangularReflectionMapping, Uniform, MeshPhysicalMaterial, MeshDepthMaterial, RGBADepthPacking, IcosahedronGeometry, Mesh, PlaneGeometry, MeshStandardMaterial } from 'three';
 import CustomShaderMaterial from 'three-custom-shader-material/vanilla';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -51,9 +51,7 @@ export default class WobblySphere {
       uWarpPositionFrequency: new Uniform(0.38),
       uWarpTimeFrequency: new Uniform(0.12),
       uWarpStrength: new Uniform(1.7),
-      uResolution: new Uniform(
-        new Vector2(window.innerWidth, window.innerHeight),
-      ),
+      uResolution: new Uniform(this.world.viewport),
     };
     this.material = new CustomShaderMaterial({
       // CSM

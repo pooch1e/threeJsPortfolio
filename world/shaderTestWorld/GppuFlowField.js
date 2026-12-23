@@ -1,4 +1,4 @@
-import { Uniform, Mesh, PlaneGeometry, MeshBasicMaterial, BufferGeometry, BufferAttribute, ShaderMaterial, Vector2, Points } from 'three';
+import { Uniform, Mesh, PlaneGeometry, MeshBasicMaterial, BufferGeometry, BufferAttribute, ShaderMaterial, Points } from 'three';
 
 import particlesVertexShader from './shaders/gppuFlowField/vertex.glsl';
 import particlesFragmentShader from './shaders/gppuFlowField/fragment.glsl';
@@ -12,7 +12,6 @@ export default class GppuFlowField {
     this.scene = world.scene;
     this.resources = world.resources;
     this.debug = this.world.experience.debug;
-    this.sizes = world.experience.sizes;
     this.renderer = world.experience.renderer.renderer;
 
     this.model = this.resources.items.shipModel;
@@ -154,12 +153,7 @@ export default class GppuFlowField {
       uniforms: {
         uSize: new Uniform(0.01),
         uParticlesTexture: new Uniform(),
-        uResolution: new Uniform(
-          new Vector2(
-            this.sizes.width * this.sizes.pixelRatio,
-            this.sizes.height * this.sizes.pixelRatio
-          )
-        ),
+        uResolution: new Uniform(this.world.resolution),
       },
     });
 
