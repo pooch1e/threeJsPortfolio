@@ -29,7 +29,7 @@ utils/        Pure helpers shared by scenes
 worker/       Hono API on Cloudflare Workers + D1
 server/       DEPRECATED Go REST API (historical, learning project)
 docs/         Architecture and deployment docs
-public/static/  Models, textures, audio and fonts, served at /static/
+public/static/  Models, textures, audio and the Draco decoder, served at /static/
 eslint-rules/ Local lint rules
 ```
 
