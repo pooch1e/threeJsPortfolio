@@ -16,7 +16,8 @@
  *   createWorld()     required — returns the scene's World
  *   initWorld()       override to defer world construction (e.g. until 'ready')
  *
- * `options.onError` receives a failure from a deferred start, which would
+ * `options.onError` receives a failure from a deferred start, or from building
+ * the world once its assets have loaded, which would
  * otherwise leave a blank canvas and no explanation.
  */
 import { Scene } from "three";
@@ -41,6 +42,7 @@ export class BaseExperience {
     this.setupScene();
 
     this.resources = this.createResources();
+    this.resources.onError = (error) => this.fail(error);
 
     this.camera = new Camera({
       canvas: this.canvas,
@@ -162,6 +164,7 @@ export class BaseExperience {
     }
 
     disposeScene(this.scene);
+    this.resources?.destroy?.();
 
     if (this.camera?.controls) this.camera.controls.dispose();
     if (this.renderer?.dispose) this.renderer.dispose();

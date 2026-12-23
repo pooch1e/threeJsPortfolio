@@ -4,7 +4,7 @@
  * RbiFinalWorld (fixed camera). Switching tears down the current world, its
  * scene objects and its Inspector parameter groups, then builds the other.
  */
-import { sources } from "../../world/sources/sources";
+import { pickSources } from "../../world/sources/pickSources";
 import { TslBaseExperience } from "../TslBaseExperience";
 import { Resources } from "../../world/utils/Resources";
 import { RbiWorld } from "./RbiWorld";
@@ -31,7 +31,7 @@ export class RbiExperience extends TslBaseExperience {
   }
 
   createResources() {
-    return new Resources(sources)
+    return new Resources(pickSources("earthTextures", "customUvChecker"))
   }
 
   createWorld() {

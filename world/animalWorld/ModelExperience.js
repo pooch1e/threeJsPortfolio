@@ -5,11 +5,22 @@
 import { World } from "./World.js";
 import { BaseExperience } from "../BaseExperience.js";
 import { Resources } from "../utils/Resources.js";
-import { sources } from "../sources/sources.js";
+import { pickSources } from "../sources/pickSources.js";
 
 export class ModelExperience extends BaseExperience {
   createResources() {
-    return new Resources(sources);
+    return new Resources(
+      pickSources(
+        "foxModel",
+        "ratModel",
+        "ratDiffTexture",
+        "ratNormalTexture",
+        "ratARMTexture",
+        "grassColorTexture",
+        "grassNormalTexture",
+        "environmentMapTexture",
+      ),
+    );
   }
 
   createWorld() {

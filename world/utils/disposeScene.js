@@ -1,31 +1,26 @@
-import { Mesh, LineSegments, Points } from "three";
+/**
+ * disposeScene — frees the GPU memory held by everything under `scene`:
+ * geometries, materials, and textures whether they sit on the material or in a
+ * shader's uniforms. Also frees a Scene's own background and environment.
+ */
+const disposeValue = (value) => {
+  if (Array.isArray(value)) value.forEach(disposeValue);
+  else if (typeof value?.dispose === "function") value.dispose();
+};
+
+const disposeMaterial = (material) => {
+  Object.values(material).forEach(disposeValue);
+  Object.values(material.uniforms ?? {}).forEach((uniform) => disposeValue(uniform?.value));
+  material.dispose();
+};
 
 export function disposeScene(scene) {
   scene.traverse((child) => {
-    if (
-      child instanceof Mesh ||
-      child instanceof LineSegments ||
-      child instanceof Points
-    ) {
-      if (child.geometry) {
-        child.geometry.dispose();
-      }
-
-      if (child.material) {
-        const materials = Array.isArray(child.material)
-          ? child.material
-          : [child.material];
-
-        materials.forEach((material) => {
-          for (const key in material) {
-            const value = material[key];
-            if (value && typeof value.dispose === "function") {
-              value.dispose();
-            }
-          }
-          material.dispose();
-        });
-      }
-    }
+    // Every Sprite shares one geometry that three owns
+    if (!child.isSprite) child.geometry?.dispose();
+    if (child.material) [child.material].flat().forEach(disposeMaterial);
   });
+
+  disposeValue(scene.background);
+  disposeValue(scene.environment);
 }

@@ -6,13 +6,11 @@
 import { TslBaseExperience } from "../../tslWorld/TslBaseExperience.js";
 import { World } from "./World.js";
 import { Resources } from "../utils/Resources.js";
-import { sources } from "../sources/sources.js";
+import { pickSources } from "../sources/pickSources.js";
 
 export class FlowerExperience extends TslBaseExperience {
   createResources() {
-    return new Resources(
-      sources.filter((source) => source.name === "flowerModel"),
-    );
+    return new Resources(pickSources("flowerModel"));
   }
 
   rendererOptions() {

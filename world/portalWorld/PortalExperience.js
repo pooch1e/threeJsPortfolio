@@ -5,13 +5,11 @@
 import { World } from "./World.js";
 import { TslBaseExperience } from "../../tslWorld/TslBaseExperience.js";
 import { Resources } from "../utils/Resources.js";
-import { sources } from "../sources/sources.js";
+import { pickSources } from "../sources/pickSources.js";
 
 export class PortalExperience extends TslBaseExperience {
   createResources() {
-    return new Resources(
-      sources.filter((source) => source.name === "portalModel"),
-    );
+    return new Resources(pickSources("portalModel"));
   }
 
   rendererOptions() {

@@ -8,15 +8,13 @@ import { NoToneMapping } from "three";
 import { TslBaseExperience } from "../../tslWorld/TslBaseExperience";
 import { World } from "./World";
 import { Resources } from "../utils/Resources";
-import { sources } from "../sources/sources";
+import { pickSources } from "../sources/pickSources.js";
 import { Mouse } from "../utils/Mouse";
 import { SPRITE_SOURCE } from "./tileFieldConfig";
 
 export class TileFieldExperience extends TslBaseExperience {
   createResources() {
-    return new Resources(
-      sources.filter((source) => source.name === SPRITE_SOURCE),
-    );
+    return new Resources(pickSources(SPRITE_SOURCE));
   }
 
   // The default Cineon curve at 1.75 exposure lifts and desaturates flat
