@@ -1,8 +1,9 @@
-import { Vector3, Vector2, Color, Spherical, BufferGeometry, Float32BufferAttribute, ShaderMaterial, AdditiveBlending, Uniform, Points, MathUtils } from 'three';
+import { Vector3, Vector2, Color, Spherical, BufferGeometry, Float32BufferAttribute, ShaderMaterial, AdditiveBlending, Uniform, Points, Group, MathUtils } from 'three';
 import fireworkVertex from './shaders/fireworks/vertex.glsl';
 import fireworkFragment from './shaders/fireworks/fragment.glsl';
 import gsap from 'gsap';
 import { Sky } from 'three/addons/objects/Sky.js';
+import { randomElement } from '../../utils/helpers.js';
 
 export default class Fireworks {
   constructor(world) {
@@ -13,6 +14,8 @@ export default class Fireworks {
     this.resources = this.world.resources;
     this.mouse = this.world.experience.mouse;
     this.sky = new Sky();
+    this.fireworks = new Group();
+    this.scene.add(this.fireworks);
 
     // Resource setup
     this.resource = this.resources.items.fireworksTextures;
@@ -23,7 +26,6 @@ export default class Fireworks {
       positionVector: new Vector3(),
       size: 0.5,
       resolution: new Vector2(this.sizes.width, this.sizes.height),
-      texture: this.resource[Math.floor(Math.random(0, this.resource.length))],
       radius: 1,
       color: new Color('#8affff'),
     };
@@ -115,11 +117,11 @@ export default class Fireworks {
 
     const pointMesh = new Points(bufferGeometry, material);
     pointMesh.position.copy(positionVector);
-    this.scene.add(pointMesh);
+    this.fireworks.add(pointMesh);
 
     // Destroy single firework animation instance
     const destroy = () => {
-      this.scene.remove(pointMesh);
+      this.fireworks.remove(pointMesh);
       bufferGeometry.dispose();
       material.dispose();
     };
@@ -142,7 +144,7 @@ export default class Fireworks {
         this.parameters.count,
         worldPosition,
         this.parameters.size,
-        this.parameters.texture,
+        randomElement(this.resource),
         this.parameters.radius,
         this.parameters.color
       );
@@ -193,12 +195,11 @@ export default class Fireworks {
         if (this.sky.material) this.sky.material.dispose();
       }
 
-      this.scene.traverse((child) => {
-        if (child instanceof Points) {
-          this.scene.remove(child);
-          if (child.geometry) child.geometry.dispose();
-          if (child.material) child.material.dispose();
-        }
+      this.scene.remove(this.fireworks);
+      this.fireworks.children.forEach(({ geometry, material }) => {
+        gsap.killTweensOf(material.uniforms.uProgress);
+        geometry.dispose();
+        material.dispose();
       });
     }
 

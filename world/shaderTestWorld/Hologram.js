@@ -47,7 +47,7 @@ export default class Hologram {
   }
 
   setSuzanne() {
-    this.suzanneModel = this.resource.scene;
+    this.suzanneModel = this.resource.scene.clone();
     this.suzanneModel.traverse((child) => {
       if (child.isMesh) {
         child.material = this.material;

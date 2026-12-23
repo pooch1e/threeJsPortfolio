@@ -54,14 +54,14 @@ export default class GppuFlowField {
       const i4 = i * 4;
 
       // Position based on Geometry
-      this.gpgpu.baseParticleTexture.image.data[i4 + Math.random()] =
+      this.gpgpu.baseParticleTexture.image.data[i4 + 0] =
         this.baseGeometry.instance.attributes.position.array[i3 + 0];
       this.gpgpu.baseParticleTexture.image.data[i4 + 1] =
         this.baseGeometry.instance.attributes.position.array[i3 + 1];
       this.gpgpu.baseParticleTexture.image.data[i4 + 2] =
         this.baseGeometry.instance.attributes.position.array[i3 + 2];
       this.gpgpu.baseParticleTexture.image.data[i4 + 3] =
-        this.baseGeometry.instance.attributes.position.array[i3 + 3];
+        Math.random();
     }
 
     // Particle Variable
@@ -78,7 +78,7 @@ export default class GppuFlowField {
     // Uniforms on GPGPU
     this.gpgpu.particleVariable.material.uniforms.uTime = new Uniform(0);
     this.gpgpu.particleVariable.material.uniforms.uBase = new Uniform(
-      this.baseParticleTexture
+      this.gpgpu.baseParticleTexture
     );
     this.gpgpu.particleVariable.material.uniforms.uDeltaTime =
       new Uniform(0);

@@ -88,4 +88,10 @@ export class Environment {
         .onChange(this.environmentMap.updateMaterials);
     }
   }
+
+  destroy() {
+    this.scene.remove(this.sunLight);
+    this.sunLight.dispose();
+    this.debugFolder?.destroy();
+  }
 }

@@ -24,7 +24,7 @@ const SHADERS = [
   { key: 'postProcessing', label: 'Post Processing' },
 ];
 
-export default function ShaderSwitchListButton({ setShaderChoice }) {
+export default function ShaderSwitchListButton({ setShaderChoice, isLoading }) {
   const [isOpen, setIsOpen] = useState(false);
   const { mounted, visible } = usePresence(isOpen);
 
@@ -44,6 +44,9 @@ export default function ShaderSwitchListButton({ setShaderChoice }) {
           transition-colors focus-visible:outline-none focus-visible:shadow-[var(--shadow-focus)] font-offbit text-100 uppercase tracking-widest">
         Shaders
       </button>
+      <span role="status" className="ml-3 font-offbit text-100 uppercase tracking-widest text-[var(--text-primary)]">
+        {isLoading && 'Loading…'}
+      </span>
 
       {mounted && (
         <>

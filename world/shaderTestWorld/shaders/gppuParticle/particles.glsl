@@ -31,7 +31,7 @@ void main() {
     
 
     // Decay
-    particle.a * uDeltaTime * 0.3;
+    particle.a += uDeltaTime * 0.0003;
 
     // Strength
     float influence = (uFieldInfluence - 0.5) * (- 2.0);

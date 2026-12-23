@@ -1,122 +1,84 @@
 /**
- * Composition root for the Shader scene. Unlike the other worlds this one
- * swaps its content at runtime: requestShader() lazily imports a shader
- * module from shaderConfig and replaces the live instance, emitting
- * loadstart/loadcomplete for the React UI.
+ * World for the Shader scene. Unlike the other worlds it swaps its content at
+ * runtime: requestShader() downloads a demo and its assets, then replaces the
+ * one on screen. Only the latest request is shown, and a demo that fails falls
+ * back to the basic shader.
  */
 import { shaderPractices } from './shaderConfig';
 import { Environment } from './Environment.js';
-import { Helpers } from '../utils/Helpers.js';
-import EventEmitter from '../utils/EventEmitter.js';
-export class World extends EventEmitter {
-constructor(experience) {
-    super();
+import { pickSources } from '../sources/pickSources.js';
+
+const FALLBACK = 'basicShader';
+
+export class World {
+  constructor(experience) {
     this.experience = experience;
     this.scene = experience.scene;
-    this.shader = null;
-
     this.resources = experience.resources;
-    this.helpers = new Helpers(this);
-    this.pendingShaderKey = 'basicShader';
-    this.pendingCanvas2D = null;
+    this.shader = null;
+    this.environment = null;
+    this.latestRequest = 0;
 
-    this.resources.on('ready', () => {
-      this.loadPractice(this.pendingShaderKey, this.pendingCanvas2D);
-    });
+    this.requestShader(FALLBACK);
   }
 
-  // Entry point for shader selection from React. Resources reload from
-  // scratch on every remount (e.g. toggling debug mode), so a shader
-  // requested before they're ready is deferred until the 'ready' event
-  // instead of racing loadPractice against still-empty resources.items.
-  requestShader(key, canvas2D = null) {
-    if (this.resources.isReady) {
-      this.loadPractice(key, canvas2D);
-    } else {
-      this.pendingShaderKey = key;
-      this.pendingCanvas2D = canvas2D;
-    }
-  }
-
-  async loadPractice(key, canvas2D = null) {
-    const oldShader = this.shader;
-
-    this.trigger('loadstart', [{ shaderKey: key }]);
+  async requestShader(key, canvas2D = null) {
+    this.latestRequest += 1;
+    const request = this.latestRequest;
 
     try {
-      const shaderModule = await shaderPractices[key]();
-      const ShaderClass = shaderModule.default;
-      this.shader = new ShaderClass(this, canvas2D);
+      const { load, assets } = shaderPractices[key];
+      const [{ default: ShaderClass }] = await Promise.all([
+        load(),
+        this.resources.load(pickSources(...assets)),
+      ]);
+      if (request !== this.latestRequest) return;
 
-      if (this.environment) {
-        this.scene.environment = null;
-        this.scene.background = null;
-        this.environment = null;
-      }
-
-      if (key === 'leePerryShader') {
-        this.environment = new Environment(this);
-      }
-
-      // Clean up old shader AFTER new one is created
-      if (oldShader) {
-        if (typeof oldShader.destroy === 'function') {
-          oldShader.destroy();
-        } else {
-          this.scene.remove(oldShader.mesh);
-          oldShader.geometry?.dispose();
-          oldShader.shaderMaterial?.dispose();
-        }
-      }
-
-      this.trigger('loadcomplete', [{ shaderKey: key }]);
-    } catch (err) {
-      console.error(`Failed to load ${key}, falling back to basicShader:`, err);
-
-      if (key === 'basicShader') {
-        console.error('basicShader failed to load, cannot recover');
+      this.show(key, ShaderClass, canvas2D);
+    } catch (error) {
+      if (request !== this.latestRequest) return;
+      if (key === FALLBACK) {
+        this.experience.fail(error);
         return;
       }
-
-      try {
-        const shaderModule = await shaderPractices['basicShader']();
-        const ShaderClass = shaderModule.default;
-        this.shader = new ShaderClass(this);
-
-        if (oldShader) {
-          if (typeof oldShader.destroy === 'function') {
-            oldShader.destroy();
-          } else {
-            this.scene.remove(oldShader.mesh);
-            oldShader.geometry?.dispose();
-            oldShader.shaderMaterial?.dispose();
-          }
-        }
-
-        this.trigger('loadcomplete', [{ shaderKey: 'basicShader', fallback: true }]);
-      } catch (fallbackErr) {
-        console.error('Fallback to basicShader also failed:', fallbackErr);
-        this.trigger('loadcomplete', [{ shaderKey: key, error: true }]);
-      }
+      console.error(`Failed to load ${key}, falling back to ${FALLBACK}:`, error);
+      await this.requestShader(FALLBACK);
     }
+  }
+
+  // Demos share models and the scene background, so the old one has to let go
+  // of them before the new one is built
+  show(key, ShaderClass, canvas2D) {
+    this.clear();
+
+    const existing = new Set(this.scene.children);
+    try {
+      this.shader = new ShaderClass(this, canvas2D);
+      if (key === 'leePerryShader') this.environment = new Environment(this);
+    } catch (error) {
+      this.clear();
+      this.scene.remove(...this.scene.children.filter((child) => !existing.has(child)));
+      throw error;
+    }
+  }
+
+  clear() {
+    this.shader?.destroy();
+    this.shader = null;
+    this.environment?.destroy();
+    this.environment = null;
+
+    this.scene.background = null;
+    this.scene.environment = null;
+    this.scene.backgroundBlurriness = 0;
   }
 
   update(time) {
-    if (this.shader) {
-      this.shader.update(time);
-    }
+    this.shader?.update(time);
   }
 
   destroy() {
-    if (this.shader) {
-      if (typeof this.shader.destroy === 'function') {
-        this.shader.destroy();
-      } else {
-        this.scene.remove(this.shader.mesh);
-        this.shader.geometry?.dispose();
-        this.shader.shaderMaterial?.dispose();
-      }
-      this.shader = null;
-    }
+    this.latestRequest += 1;
+    this.clear();
   }
 }

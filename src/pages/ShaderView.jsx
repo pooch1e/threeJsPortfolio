@@ -1,13 +1,16 @@
+/**
+ * ShaderView — the shader demos page. Unlike the other experiences it defaults
+ * debug to on, swaps demos at runtime, and gives one of them a second 2D canvas.
+ */
 import { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import ExperienceCanvas from "../components/ExperienceCanvas";
 import { ShaderExperience } from "../../world/shaderTestWorld/ShaderExperience";
 import ShaderSwitchListButton from "../components/ShaderSwitchListButton";
 
-// The one experience that isn't uniform: it defaults debug ON, swaps shaders
-// at runtime, and renders a second 2D canvas.
 export default function ShaderView() {
   const [shaderChoice, setShaderChoice] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
   const canvas2dRef = useRef(null);
   const worldRefRef = useRef(null);
 
@@ -16,9 +19,16 @@ export default function ShaderView() {
 
   useEffect(() => {
     const world = worldRefRef.current?.current?.world;
-    if (shaderChoice && world) {
-      world.requestShader(shaderChoice, canvas2dRef.current);
-    }
+    if (!shaderChoice || !world) return undefined;
+
+    let isCurrent = true;
+    setIsLoading(true);
+    world.requestShader(shaderChoice, canvas2dRef.current).finally(() => {
+      if (isCurrent) setIsLoading(false);
+    });
+    return () => {
+      isCurrent = false;
+    };
   }, [shaderChoice, debugMode]);
 
   return (
@@ -30,7 +40,7 @@ export default function ShaderView() {
         worldRefRef.current = worldRef;
         return (
           <>
-            <ShaderSwitchListButton setShaderChoice={setShaderChoice} />
+            <ShaderSwitchListButton setShaderChoice={setShaderChoice} isLoading={isLoading} />
             {shaderChoice === "particlesAnimationShader" && (
               <canvas
                 ref={canvas2dRef}
