@@ -2,26 +2,16 @@
 
 What changed in the December 2026 pass, why, and what is left.
 
-## The limit on everything else: content is behind a login
+## Decision: the experiments stay behind the login
 
-`/homepage` and `/experience/*` sit inside `ProtectedRoute`. A crawler has no
-session, so every one of those URLs redirects it to the login form at `/`. The
-metadata below makes that one page describe the site well, but search engines
-still cannot see any work. Your options:
+`/homepage` and `/experience/*` sit inside `ProtectedRoute`, so a crawler only
+ever sees the login form at `/`. That is deliberate: the auth flow and admin
+dashboard are part of what this portfolio demonstrates. The metadata below makes
+the one public page describe the site well. Beyond that, this work is about speed
+rather than search reach.
 
-| Option | Search result | Cost |
-|---|---|---|
-| **Public homepage and experiences, login only for `/admin`** | Every scene can be indexed and shared by link | Move the routes out of `ProtectedRoute`; decide what login is still for |
-| **Public prerendered landing page**, scenes stay gated | One good, indexable page that works without JavaScript | A page to design, plus a build step to prerender it |
-| **Keep as is** | Only the login page can be indexed | None |
-
-The guest login's credentials already ship in the JavaScript bundle, so the
-login does not keep the scenes private today.
-
-If scenes become public: add their URLs to `public/sitemap.xml`, and give each
-route its own canonical URL. `index.html` is served for every path, so its
-canonical (`/`) currently applies to every route. That is right only while `/`
-is the one page worth indexing.
+`index.html` is served for every path, so its canonical (`/`) applies to every
+route. That is right while `/` is the only public page.
 
 ## Bundle
 
@@ -163,15 +153,14 @@ build also emits Three.js's own hashed copies of the decoders. Removing
 
 ## What's left, by impact
 
-1. **Decide whether the work is public.** Nothing else moves search much.
-2. **Filter `sources` in Portal, Models, Shaders and `/tests`.** Saves up to 22 MB per visit.
-3. **Shrink or defer the audio.** 3–6 MB on two scenes.
-4. **Add an `og:image`** (1200×630 screenshot of a scene) and switch
+1. **Filter `sources` in Portal, Models, Shaders and `/tests`.** Saves up to 22 MB per visit.
+2. **Shrink or defer the audio.** 3–6 MB on two scenes.
+3. **Add an `og:image`** (1200×630 screenshot of a scene) and switch
    `twitter:card` to `summary_large_image`.
-5. **Add a "not found" page.** Unknown page URLs return the app with a 200 and
+4. **Add a "not found" page.** Unknown page URLs return the app with a 200 and
    render nothing. They need a catch-all route in `App.jsx`.
-6. **Clear out unreferenced files.** About 17 MB off each deploy.
-7. **Replace the favicon**, which is still the Vite logo, and add a tested CSP.
+5. **Clear out unreferenced files.** About 17 MB off each deploy.
+6. **Replace the favicon**, which is still the Vite logo, and add a tested CSP.
 
 After deploying, confirm the headers with
 `curl -I https://arczpng.com/static/textures/glow/glow.png`.
