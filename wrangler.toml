@@ -1,8 +1,9 @@
 # Frontend Worker — serves the Vite build (dist/) as static assets at arczpng.com.
-# Assets only, no Worker script. The API is a separate Worker in worker/ (api.arczpng.com).
+# Files that exist are served directly; site-worker/ runs only when none matches. The API is a separate Worker in worker/ (api.arczpng.com).
 # Keep this file TOML: wrangler prefers wrangler.json(c) in any parent directory over
 # wrangler.toml, so a JSON config here would hijack every wrangler command run in worker/.
 name = "threejs-portfolio-web"
+main = "site-worker/index.js"
 compatibility_date = "2026-10-30"
 
 # Top-level keys must come before the first [table] header, or TOML puts them inside that table
@@ -14,5 +15,7 @@ routes = [
 
 [assets]
 directory = "./dist"
-# React Router owns paths like /admin/users/:id, so unknown paths must load index.html
-not_found_handling = "single-page-application"
+binding = "ASSETS"
+# Not "single-page-application": that answers a missing /assets/* file with index.html
+# under the year-long immutable header. site-worker/ serves index.html for app routes.
+not_found_handling = "none"
