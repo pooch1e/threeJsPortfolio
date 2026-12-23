@@ -14,7 +14,7 @@ Eight scene directories exist under `world/` (excluding shared `world/objects/`,
 
 6. **`animalWorld`** (route `/animalPage`) — `ModelExperience` → `World` (real `Resources`, full manifest) → `Floor`, `Fox`, `Rat`, `Environment`. Loads fox and rat GLTF models + PBR textures, sets up a circular grass floor and sunlight/environment map, animates the fox via `AnimationMixer` (idle/walking/running crossfades).
 
-7. **`flowerWorld`** (route `/flower`) — `FlowerExperience` (loads only `flowerModel`, filtered from the shared manifest) → `World` → `FlowerField` (GPGPU-based flower/particle field via `GPUComputationRenderer` and custom GLSL, using the `flowerModel` GLTF as base geometry) + `FlowerDataScroll` (scroll-driven companion object).
+7. **`flowerWorld`** (route `/flower`) — `FlowerExperience` (WebGPU, loads only `flowerModel`, filtered from the shared manifest) → `World` → `createFlowerSimulation` (one shared flow-field particle simulation, a 15fps TSL compute pass over a storage buffer seeded from the `flowerModel` vertices), `createFlower` ×3 (instanced sprites drawing that buffer with their own palettes) and `createTextGrid` (camera-parented scrolling text backdrop).
 
 8. **`sineWorld`** (route `/sineWave`) — `SineExperience` (black background, stub `EventEmitter` resources) → `SineWorld` (note: default export, not named `World` like the others) → `SinePoints` (a `Points`-based sine-wave visualization).
 
