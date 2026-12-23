@@ -44,7 +44,7 @@ export default class LightingBasics {
 
     try {
       font = await loader.loadAsync(
-        'https://threejs.org/examples/fonts/helvetiker_regular.typeface.json'
+        '/static/fonts/helvetiker_regular.typeface.json'
       );
     } catch (error) {
       console.error('Failed to load font:', error);
