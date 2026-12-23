@@ -2,6 +2,37 @@
 
 Review of the React app, the Three.js scenes, the Worker API and the tooling, on branch `chore/guardrails`. The deprecated Go server in `server/` was not reviewed.
 
+## Status, 23 December 2026
+
+| Findings | Pull request |
+|---|---|
+| C1, S3, D1 | #23 |
+| S1, S5 (login timing) | #24 |
+| S2 | #25 |
+| S4 | #26 |
+| C2, C3, A3, C10 (point cloud background) | #27 |
+| L1, L4, L5, D2 (loaders) | #28 |
+| C4, C5, C6, L1 (shader page) | #29 |
+| A2 | #30 |
+| L3 | #31 |
+| C9, L2 | #32 |
+| C8 | #33 |
+| O3, O4 (package name) | #34 |
+| O2 | #35 |
+| C10 (sliced model), L6 (resize) | #36 |
+| C10 (sign-up), A4 | #37 |
+| R1, Z1, S5 (token lifetime written down) | #38 |
+
+A1 was fixed in #22 and C7 in #19.
+
+**Still open:**
+
+- **O1:** protect `main` in the GitHub settings.
+- **S5:** usernames that differ only in case (needs a check of production data first), the guest route, and the bcrypt CPU limit.
+- **L6:** Lighting Basics loads its font from threejs.org.
+- **D2:** the shader demos repeat their dispose code. Left for their TSL conversion.
+- **Z1:** `PatternExperience` is kept as a scratch scene.
+
 ## Verdict
 
 This is a well-structured codebase with weak edges. The core design is good: scenes share one base class, teardown is deliberate, the Worker is small and tested against a real runtime. Most problems sit where two parts meet: the API's error format and the client that reads it, asset loading and the scene that waits for it, an event emitter and the callers who assume it works like the DOM's. Those seams have few tests, which is why the bugs survived. Nothing here needs a rewrite. The biggest process gap is that a push to `main` deploys to production without lint or frontend tests having to pass.
