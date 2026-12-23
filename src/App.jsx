@@ -1,3 +1,8 @@
+/**
+ * App — route table and auth guards. Restores the session on load and
+ * lazy-loads everything the login page does not
+ * need so a first visit downloads no Three.js.
+ */
 import "./App.css";
 import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
@@ -9,12 +14,12 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import PublicOnlyRoute from "./components/PublicOnlyRoute";
 import AdminRoute from "./components/AdminRoute";
 import LoadingOverlay from "./components/LoadingOverlay";
-import TransitionOverlay from "./components/TransitionOverlay";
 
 import Login from "./pages/LoginPage";
-import SignUpPage from "./pages/SignUpPage";
-import HiddenShaderTestPage from "./pages/HiddenShaderTestPage";
 
+const TransitionOverlay = lazy(() => import("./components/TransitionOverlay"));
+const SignUpPage = lazy(() => import("./pages/SignUpPage"));
+const HiddenShaderTestPage = lazy(() => import("./pages/HiddenShaderTestPage"));
 const HomePage = lazy(() => import("./pages/HomePage"));
 const ExperienceView = lazy(() => import("./pages/ExperienceView"));
 const AdminDashboardPage = lazy(
@@ -26,6 +31,7 @@ const AdminUserDetailPage = lazy(
 
 
 function App() {
+  const isAuthenticated = userLoginStore((s) => s.isAuthenticated);
   const setUsername = userLoginStore((s) => s.setUsername);
   const setUserId = userLoginStore((s) => s.setUserId);
   const setIsAdmin = userLoginStore((s) => s.setIsAdmin);
@@ -52,7 +58,11 @@ function App() {
 
   return (
     <>
-      <TransitionOverlay />
+      {isAuthenticated && (
+        <Suspense fallback={null}>
+          <TransitionOverlay />
+        </Suspense>
+      )}
       <Routes>
         <Route element={<ProtectedRoute />}>
           <Route
@@ -100,7 +110,14 @@ function App() {
         ></Route>
         {/* No header/footer — redirect away if already logged in */}
         <Route element={<PublicOnlyRoute />}>
-          <Route path="/signup" element={<SignUpPage />} />
+          <Route
+            path="/signup"
+            element={
+              <Suspense fallback={<LoadingOverlay />}>
+                <SignUpPage />
+              </Suspense>
+            }
+          />
           <Route path="/" element={<Login />} />
         </Route>
       </Routes>
