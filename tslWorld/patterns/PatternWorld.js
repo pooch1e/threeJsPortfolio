@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { MeshStandardNodeMaterial } from 'three/webgpu';
 import { WorldTransform } from '../../world/utils/WorldTransform';
-import { vec4, normalLocal, checker, vec3, uv, materialColor } from 'three/tsl';
+import { uv } from 'three/tsl';
 
 export class PatternWorld {
   constructor(experience) {

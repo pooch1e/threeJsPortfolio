@@ -1,7 +1,7 @@
 import { WorldTransform } from "../../world/utils/WorldTransform";
 import * as THREE from 'three';
 import { MeshBasicNodeMaterial, MeshStandardNodeMaterial } from "three/webgpu";
-import { uv, float, smoothstep, color, Fn, vec3, time, step, vec4, texture } from 'three/tsl';
+import { uv, float, smoothstep, color, Fn, time, step, vec4, texture } from 'three/tsl';
 
 
 export class RbiWorld {

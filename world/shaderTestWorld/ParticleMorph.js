@@ -207,10 +207,7 @@ export default class ParticleMorph {
     }
   }
 
-  update(time) {
-    if (time) {
-    }
-  }
+  update() {}
 
   destroy() {
     if (this.suzanneMesh) {
