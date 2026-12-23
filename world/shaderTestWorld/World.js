@@ -3,7 +3,11 @@
  * runtime: requestShader() downloads a demo and its assets, then replaces the
  * one on screen. Only the latest request is shown, and a demo that fails falls
  * back to the basic shader.
+ *
+ * `resolution` (device pixels) and `viewport` (CSS pixels) follow the window.
+ * Demos put them in uniforms as they are, not copies, so they stay up to date.
  */
+import { Vector2 } from 'three';
 import { shaderPractices } from './shaderConfig';
 import { Environment } from './Environment.js';
 import { pickSources } from '../sources/pickSources.js';
@@ -19,7 +23,18 @@ export class World {
     this.environment = null;
     this.latestRequest = 0;
 
+    this.resolution = new Vector2();
+    this.viewport = new Vector2();
+    this.measure();
+    experience.sizes.on('resize.shaderWorld', () => this.measure());
+
     this.requestShader(FALLBACK);
+  }
+
+  measure() {
+    const { width, height, pixelRatio } = this.experience.sizes;
+    this.viewport.set(width, height);
+    this.resolution.set(width, height).multiplyScalar(pixelRatio);
   }
 
   async requestShader(key, canvas2D = null) {
@@ -78,6 +93,7 @@ export class World {
   }
 
   destroy() {
+    this.experience.sizes.off('resize.shaderWorld');
     this.latestRequest += 1;
     this.clear();
   }

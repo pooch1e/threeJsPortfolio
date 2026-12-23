@@ -1,4 +1,4 @@
-import { ShaderMaterial, Uniform, Color, Vector2 } from 'three';
+import { ShaderMaterial, Uniform, Color } from 'three';
 import halftoneVertexShader from './shaders/halftone/vertex.glsl';
 import halftoneFragmentShader from './shaders/halftone/fragment.glsl';
 export default class Halftone {
@@ -8,7 +8,6 @@ export default class Halftone {
     this.debug = this.world.experience.debug;
     this.resources = this.world.resources;
     this.resource = this.resources.items.suzanneModel;
-    this.sizes = this.world.experience.sizes;
 
     this.materialParameters = {
       color: '#ff794d',
@@ -28,12 +27,7 @@ export default class Halftone {
         uColor: new Uniform(
           new Color(this.materialParameters.color)
         ),
-        uResolution: new Uniform(
-          new Vector2(
-            this.sizes.width * this.sizes.pixelRatio,
-            this.sizes.height * this.sizes.pixelRatio
-          )
-        ),
+        uResolution: new Uniform(this.world.resolution),
         uShadowRepetitions: new Uniform(100),
         uShadowColor: new Uniform(
           new Color(this.materialParameters.shadowColor)
