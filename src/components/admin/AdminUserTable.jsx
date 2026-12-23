@@ -1,11 +1,13 @@
 /**
  * AdminUserTable — lists users for the admin dashboard, linking each row
- * to its detail page and exposing a delete action.
+ * to its detail page and exposing a delete action, except on your own account.
  */
 import { useNavigate } from "react-router-dom";
+import { userLoginStore } from "../../store/user";
 
 export default function AdminUserTable({ users, loading, onDelete }) {
   const navigate = useNavigate();
+  const currentUserId = userLoginStore((state) => state.userId);
 
   if (!loading && users.length === 0) {
     return (
@@ -58,11 +60,13 @@ export default function AdminUserTable({ users, loading, onDelete }) {
               <td className="py-[var(--admin-space-2)] px-[var(--admin-space-4)] text-right">
                 <button
                   type="button"
+                  disabled={user.id === currentUserId}
+                  title={user.id === currentUserId ? "You cannot delete your own account" : undefined}
                   onClick={(e) => {
                     e.stopPropagation();
                     onDelete(user);
                   }}
-                  className="text-[var(--admin-danger)] hover:text-[var(--admin-danger-hover)] text-[var(--admin-font-size-xs)] font-medium"
+                  className="text-[var(--admin-danger)] hover:text-[var(--admin-danger-hover)] text-[var(--admin-font-size-xs)] font-medium disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   Delete
                 </button>
