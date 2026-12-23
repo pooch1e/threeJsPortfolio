@@ -69,6 +69,8 @@ To check this after a build, look at the `<script>` and `modulepreload` tags in
 - The two fonts at the top of the login page are preloaded. The browser would
   otherwise find them only after React renders. Vite rewrites the paths to the
   same hashed names the CSS uses, so they are not downloaded twice.
+  They add 87 kB to the up-front load. `/` already used both, only later; scenes
+  that don't use the title font fetch its 10 kB anyway.
 - `src/hooks/useRouteTitle.js` sets the title per route.
 - `robots.txt` and `sitemap.xml` are real files now. Both URLs used to return
   `index.html`.
@@ -149,9 +151,13 @@ build also emits Three.js's own hashed copies of the decoders. Removing
    `twitter:card` to `summary_large_image`.
 5. **Missing files return the app with a 200.** The single-page fallback answers
    `/assets/<missing>.js` with `index.html`, and the one-year `immutable` header
-   applies to that too. A tab left open across a deploy can ask for an old chunk
-   and cache HTML under its URL. That matters only if the URL comes back, for
-   example after a rollback. Assets-only config cannot vary headers by status; a
+   applies to that too. This pass introduced that risk; the fallback used to be
+   `must-revalidate`. A tab left open across a deploy can ask for an old chunk and
+   cache HTML under its URL, which breaks that visitor if a rollback brings the
+   URL back. The same could happen if a request for a new chunk is answered by
+   the old version mid-rollout; how likely that is on Cloudflare is unconfirmed.
+   The visitor stays broken until the chunk's hash changes or they clear their
+   cache. Assets-only config cannot vary headers by status; a
    small Worker script in front of `/assets/*` could return a real 404.
    Separately, unknown page URLs show a blank page and need a "not found" route.
 6. **Clear out unreferenced files.** About 17 MB off each deploy.
