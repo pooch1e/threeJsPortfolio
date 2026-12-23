@@ -2,7 +2,7 @@
  * AdminDashboardPage — paginated, filterable admin view of all users,
  * with inline deletion.
  */
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AdminLayout from "../../layout/AdminLayout";
 import LoadingOverlay from "../../components/LoadingOverlay";
@@ -27,24 +27,30 @@ export default function AdminDashboardPage() {
   const [filter, setFilter] = useState("");
   const [pendingDelete, setPendingDelete] = useState(null);
 
-  const fetchUsers = useCallback(() => {
+  const [reloads, setReloads] = useState(0);
+
+  useEffect(() => {
+    let isCurrent = true;
     setLoading(true);
     setError(null);
     listUsers(page, LIMIT)
       .then((res) => {
+        if (!isCurrent) return;
         setUsers(res.users || []);
         setPagination(res.pagination || { page, totalPages: 1 });
       })
-      .catch((err) => setError(err.message))
+      .catch((err) => {
+        if (isCurrent) setError(err.message);
+      })
       .finally(() => {
+        if (!isCurrent) return;
         setLoading(false);
         setIsFirstLoad(false);
       });
-  }, [page]);
-
-  useEffect(() => {
-    fetchUsers();
-  }, [fetchUsers]);
+    return () => {
+      isCurrent = false;
+    };
+  }, [page, reloads]);
 
   const handleDeleteConfirmed = async () => {
     const user = pendingDelete;
@@ -55,7 +61,7 @@ export default function AdminDashboardPage() {
       if (wasLastUserOnPageBeyondFirst) {
         setPage((p) => p - 1);
       } else {
-        fetchUsers();
+        setReloads((count) => count + 1);
       }
     } catch (err) {
       setError(err.message);

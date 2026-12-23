@@ -42,14 +42,25 @@ export default function AdminUserDetailPage() {
   const passwordForm = useForm();
 
   useEffect(() => {
+    let isCurrent = true;
     setLoading(true);
+    setLoadError(null);
+    setUser(null);
     getUser(id)
       .then((res) => {
+        if (!isCurrent) return;
         setUser(res);
         editForm.reset({ name: res.name, email: res.email, isAdmin: res.isAdmin });
       })
-      .catch((err) => setLoadError(err.message))
-      .finally(() => setLoading(false));
+      .catch((err) => {
+        if (isCurrent) setLoadError(err.message);
+      })
+      .finally(() => {
+        if (isCurrent) setLoading(false);
+      });
+    return () => {
+      isCurrent = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
