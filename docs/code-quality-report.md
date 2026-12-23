@@ -19,7 +19,7 @@ Review of the React app, the Three.js scenes, the Worker API and the tooling, on
 | C8 | #33 |
 | O3, O4 (package name) | #34 |
 | O2 | #35 |
-| C10 (sliced model), L6 (resize) | #36 |
+| C10 (sliced model), L6 | #36 |
 | C10 (sign-up), A4 | #37 |
 | R1, Z1, S5 (token lifetime written down) | #38 |
 
@@ -29,7 +29,6 @@ A1 was fixed in #22 and C7 in #19.
 
 - **O1:** protect `main` in the GitHub settings.
 - **S5:** usernames that differ only in case (needs a check of production data first), the guest route, and the bcrypt CPU limit.
-- **L6:** Lighting Basics loads its font from threejs.org.
 - **D2:** the shader demos repeat their dispose code. Left for their TSL conversion.
 - **Z1:** `PatternExperience` is kept as a scratch scene.
 
