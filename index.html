@@ -2,9 +2,64 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ThreeJs Portfolio</title>
+    <title>arczpng | Three.js and shader experiments</title>
+    <meta
+      name="description"
+      content="A creative portfolio of interactive Three.js scenes and shader experiments: GPU particles, point clouds, ASCII rendering, portals and audio-reactive visuals."
+    />
+    <link rel="canonical" href="https://arczpng.com/" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="theme-color" content="#d1d3d9" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="arczpng" />
+    <meta property="og:url" content="https://arczpng.com/" />
+    <meta property="og:title" content="arczpng | Three.js and shader experiments" />
+    <meta
+      property="og:description"
+      content="Interactive Three.js scenes and shader experiments: GPU particles, point clouds, ASCII rendering, portals and audio-reactive visuals."
+    />
+    <meta name="twitter:card" content="summary" />
+
+    <link
+      rel="preload"
+      href="/src/assets/fonts/WOFF2/Dirtyline%2036daysoftype%202022.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/src/assets/fonts/WOFF2/OffBit-101.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://arczpng.com/#website",
+            "url": "https://arczpng.com/",
+            "name": "arczpng",
+            "description": "A creative portfolio of interactive Three.js scenes and shader experiments.",
+            "inLanguage": "en",
+            "author": { "@id": "https://arczpng.com/#person" }
+          },
+          {
+            "@type": "Person",
+            "@id": "https://arczpng.com/#person",
+            "name": "pooch1e",
+            "url": "https://arczpng.com/",
+            "sameAs": ["https://github.com/pooch1e"]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

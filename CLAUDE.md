@@ -25,6 +25,7 @@ From the root, `npm run full-stack` starts the Worker API and Vite together (`sc
 src/          React app (pages, hooks, components, store, utils)
 world/        Three.js world implementations (one folder per scene)
 worker/       Hono API on Cloudflare Workers + D1
+site-worker/  Frontend Worker script: app routes and 404s for missing files
 server/       DEPRECATED Go REST API (historical, learning project)
 docs/         Architecture and deployment docs
 static/       GLTF models, HDR textures, videos
