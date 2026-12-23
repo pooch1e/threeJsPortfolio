@@ -2,7 +2,8 @@
  * TransitionExperience — persistent fullscreen-quad renderer that plays a
  * pixelated grid-dissolve effect (see fragment.glsl) driven by GSAP tweens
  * on the uProgress uniform. Mounted once for the app's lifetime by
- * TransitionOverlay, not per-route.
+ * TransitionOverlay, not per-route. It has no loop of its own: whoever changes
+ * the progress calls render(), so an idle overlay costs nothing.
  */
 import { WebGLRenderer, Scene, OrthographicCamera, ShaderMaterial, PlaneGeometry, Mesh, Color } from "three";
 import transitionFragmentShader from './fragment.glsl'
@@ -28,18 +29,14 @@ export class TransitionExperience {
     this.scene.add(new Mesh(this.geometry, this.material))
 
     this.resize();
-    window.addEventListener("resize", () => this.resize());
-    this.renderer.setAnimationLoop(() => this.render());
+    window.addEventListener("resize", this.resize);
   }
 
-  resize() {
+  resize = () => {
     const { innerWidth, innerHeight } = window;
     this.renderer.setSize(innerWidth, innerHeight);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  }
-
-  setProgress(progressFloat) {
-    this.material.uniforms.uProgress.value = progressFloat;
+    this.render();
   }
 
   render() {
@@ -47,7 +44,7 @@ export class TransitionExperience {
   }
 
   destroy() {
-    this.renderer.setAnimationLoop(null);
+    window.removeEventListener("resize", this.resize);
     this.geometry.dispose();
     this.material.dispose();
     this.renderer.dispose();
