@@ -80,7 +80,12 @@ Show a message with a reload button.
 
 [App.jsx:55](../src/App.jsx#L55), [TransitionExperience.js:12](../world/appShaders/transitions/TransitionExperience.js#L12)
 
-There is no error boundary anywhere in `src/`. `TransitionOverlay` creates a `WebGLRenderer` on every page, and Three.js throws when it can't get a context. React unmounts the tree on an uncaught effect error, so without WebGL even the login page should be blank. I confirmed the throw in the Three.js source but did not test in a browser with WebGL off.
+There is no error boundary anywhere in `src/`, so any error thrown while rendering unmounts everything. Two ways to get there:
+
+- **A stale tab after a deploy.** [Four pages use `lazy()`](../src/App.jsx#L18). If a page's old chunk is gone, the import fails and React rethrows that during render. This is the likelier one, and has the same cause as C2.
+- **No WebGL.** `TransitionOverlay` creates a `WebGLRenderer` on every page, and Three.js throws when it can't get a context. Even the login page should then be blank. I confirmed the throw in the Three.js source.
+
+I did not reproduce either in a browser.
 
 *Principle: bulkheads.* Put one boundary around the routes and another around the overlay that renders nothing on failure. A decoration should never take down login.
 
@@ -246,7 +251,7 @@ Each passes the full `sources` list: 35 entries, 22.9 MB on disk. The animal sce
 
 [App.jsx:16](../src/App.jsx#L16), [HiddenShaderTestPage.jsx:2](../src/pages/HiddenShaderTestPage.jsx#L2)
 
-`HiddenShaderTestPage` is imported directly, unlike the other pages, so `three/webgpu` lands in the entry chunk: 1,188 kB, or 331 kB gzipped. The page at `/tests` is also public.
+`HiddenShaderTestPage` is imported directly, unlike the other pages, so `three/webgpu` lands in the entry chunk: 1,188 kB, or 331 kB gzipped. I checked the built file, and it is the only chunk that contains `WebGPURenderer`. The page at `/tests` is also public.
 
 ```jsx
 const HiddenShaderTestPage = lazy(() => import("./pages/HiddenShaderTestPage"));
@@ -399,6 +404,8 @@ This costs more with agents, which follow stale docs confidently. *Principle: do
 
 As documented, Cloudflare builds and deploys both Workers on each push to `main`. The API build runs its tests. The frontend build runs only `npm run build`, so a commit that fails lint or tests still goes live. The new CI workflow reports this but can't stop it. Branch protection can: see [step 1](#roadmap).
 
+Until then, change the frontend's build command in the Cloudflare dashboard to `npm run lint && npm run test:run && npm run build`. A failing commit then won't deploy.
+
 <a id="o2"></a>
 #### O2. The Worker has no linter — Medium, Read
 
@@ -409,7 +416,7 @@ ESLint skips `worker/` because the TypeScript parser isn't installed. Type check
 
 [stop-all.sh:4](../scripts/stop-all.sh#L4), [start-all.sh:10](../scripts/start-all.sh#L10)
 
-`pkill -f "vite"` matches any process with "vite" in its command line, including `vitest` and servers in other worktrees. With several agents running, one can stop another's work. Kill only the process IDs the script started.
+The start script kills every `wrangler dev` on the machine when it exits. In the stop script, `pkill -f "vite"` matches any process with "vite" in its command line, including `vitest` and servers in other worktrees. With several agents running, one can stop another's work. Kill only the process IDs the script started.
 
 <a id="o4"></a>
 #### O4. Smaller tooling points — Low, Read
@@ -504,6 +511,8 @@ Merging to `main` deploys both Workers separately, in no guaranteed order. So **
 
 Migrations aren't automatic. Use *expand, then contract*: add the column, deploy the code that uses it, and drop the old one in a later PR.
 
+Cloudflare's builds read `.nvmrc` from the project root, so the new file also sets the frontend's build version. It asks for Node 24, which is already their default.
+
 To undo a bad release:
 
 ```bash
@@ -528,7 +537,9 @@ Practise a rollback once while nothing is wrong. You can also turn on preview bu
 
 ## Claude Code hooks to paste in
 
-`.claude/settings.json` is protected, so I couldn't add this. Instructions in `CLAUDE.md` are advice; hooks always run. I tested both scripts by piping in sample input, but not inside a live session.
+`.claude/settings.json` is protected, so I couldn't add this. Instructions in `CLAUDE.md` are advice; a hook is run by Claude Code itself. I tested both scripts by piping in sample input, including edits in a worktree while the session root was the main checkout. I did not test them in a live session.
+
+Subagents trigger `SubagentStop` rather than `Stop`, so both are listed. The docs don't say clearly whether `PostToolUse` runs for a subagent's own edits, so try that once.
 
 `.claude/settings.json` (merge with what you have):
 
@@ -554,6 +565,13 @@ Practise a rollback once while nothing is wrong. You can also turn on preview bu
           { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop-check.mjs\"", "timeout": 60 }
         ]
       }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop-check.mjs\"", "timeout": 60 }
+        ]
+      }
     ]
   }
 }
@@ -565,26 +583,29 @@ Practise a rollback once while nothing is wrong. You can also turn on preview bu
 /**
  * PostToolUse hook: lints the file Claude just edited and returns any errors
  * to Claude (exit 2 sends stderr back; the edit itself has already happened).
+ * The root comes from the edited file, not CLAUDE_PROJECT_DIR, because an
+ * agent in a worktree edits files outside the checkout the session started in.
  */
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { relative } from 'node:path';
+import { dirname, relative } from 'node:path';
 
-const root = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
-const { tool_input: input } = JSON.parse(readFileSync(0, 'utf8'));
-const file = relative(root, input?.file_path ?? '');
+const file = JSON.parse(readFileSync(0, 'utf8')).tool_input?.file_path ?? '';
+if (!/\.(js|jsx|mjs)$/.test(file)) process.exit(0);
 
-if (!/\.(js|jsx|mjs)$/.test(file) || file.startsWith('..')) process.exit(0);
+const git = spawnSync('git', ['-C', dirname(file), 'rev-parse', '--show-toplevel'], { encoding: 'utf8' });
+if (git.status !== 0) process.exit(0);
+const root = git.stdout.trim();
 
 const lint = spawnSync(
   'npx',
-  ['eslint', '--quiet', '--no-warn-ignored', '--pass-on-unpruned-suppressions', file],
+  ['--no-install', 'eslint', '--quiet', '--no-warn-ignored', '--pass-on-unpruned-suppressions', relative(root, file)],
   { cwd: root, encoding: 'utf8' },
 );
 
 // Exit 1 means lint errors. Exit 2 also covers ignored files, which are not a problem
 if (lint.status === 1) {
-  console.error(lint.stdout);
+  console.error(lint.stdout || lint.stderr);
   process.exit(2);
 }
 ```
@@ -600,11 +621,13 @@ if (lint.status === 1) {
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 
-const { stop_hook_active: alreadyContinuing } = JSON.parse(readFileSync(0, 'utf8'));
+const { stop_hook_active: alreadyContinuing, cwd } = JSON.parse(readFileSync(0, 'utf8'));
 if (alreadyContinuing) process.exit(0);
 
-const cwd = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
-const lint = spawnSync('npm', ['run', '--silent', 'lint'], { cwd, encoding: 'utf8' });
+const git = spawnSync('git', ['-C', cwd, 'rev-parse', '--show-toplevel'], { encoding: 'utf8' });
+if (git.status !== 0) process.exit(0);
+
+const lint = spawnSync('npm', ['run', '--silent', 'lint'], { cwd: git.stdout.trim(), encoding: 'utf8' });
 
 if (lint.status !== 0) {
   console.error(`Lint fails. Fix it, or tell the user why you cannot.\n${lint.stdout}${lint.stderr}`);
@@ -612,4 +635,4 @@ if (lint.status !== 0) {
 }
 ```
 
-The Stop hook runs lint only, because it fires every time Claude finishes a turn and the full check would slow down each reply. The deny rules cover Claude's file tools and are not a complete barrier: a script Claude runs can still open those files. `ask` rules match the start of a command, so `git -C . push` would get past them. Branch protection is the real safeguard.
+The stop hooks run lint only, because it fires every time Claude finishes a turn and the full check would slow down each reply. The deny rules cover Claude's file tools and are not a complete barrier: a script Claude runs can still open those files. `ask` rules match the start of a command, so `git -C . push` would get past them. Branch protection is the real safeguard.
