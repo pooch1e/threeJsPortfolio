@@ -15,7 +15,7 @@ export class World {
     this.debug = experience.debug;
     this.params = { clearColor: "#43351e" };
 
-    this.resources.whenReady(() => this.build());
+    this.resources.on("ready", () => this.build());
   }
 
   build() {

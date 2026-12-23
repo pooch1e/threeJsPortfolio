@@ -28,7 +28,7 @@ export class World {
 
     this.setDebug();
 
-    this.resources.whenReady(() => {
+    this.resources.on("ready", () => {
       this.tileField = createTileField({
         scene: this.scene,
         camera: experience.camera,
