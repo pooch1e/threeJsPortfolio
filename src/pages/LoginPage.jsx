@@ -1,11 +1,12 @@
 /**
- * Login — username/password login form with a guest quick-login option;
- * syncs username and admin status into the user store on success.
+ * Login — splash page with a guest quick-login and a username/password form.
+ * Success only updates the user store: PublicOnlyRoute then redirects, so
+ * nothing here navigates.
  */
 import { useForm } from "react-hook-form";
 import { postLogin } from "../utils/postLogin";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { userLoginStore } from "../store/user";
 import ErrorMessage from "../components/ErrorMessage";
 import LoadingOverlay from "../components/LoadingOverlay";
@@ -30,8 +31,6 @@ export default function Login() {
 
   const [serverError, setServerError] = useState(null);
   const [pending, setPending] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(false);
-  const navigate = useNavigate();
 
   const setUserName = userLoginStore((state) => state.setUsername);
   const setUserId = userLoginStore((state) => state.setUserId);
@@ -40,14 +39,11 @@ export default function Login() {
   const signIn = async (credentials) => {
     setServerError(null);
     setPending(true);
-    setShowSuccess(false);
     try {
       const data = await postLogin(credentials);
       setUserName(data.name || data.username || "");
       setUserId(data.id);
       setIsAdmin(data.isAdmin);
-      setShowSuccess(true);
-      setTimeout(() => navigate("/homepage"), 500);
     } catch (err) {
       setServerError(err.message);
     } finally {
@@ -113,31 +109,6 @@ export default function Login() {
             Login
           </button>
           <LoadingOverlay isLoading={pending} message="Signing in..." />
-          {showSuccess && (
-            <span className="flex justify-center mt-2 pop-in">
-              <svg
-                width="40"
-                height="40"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="var(--object-alt)"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="feather feather-check-circle"
-              >
-                <circle
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="var(--object-alt)"
-                  strokeWidth="2.5"
-                  fill="var(--color-bg-light)"
-                />
-                <path d="M9 12l2 2l4-4" />
-              </svg>
-            </span>
-          )}
           <ErrorMessage error={serverError} type="api" />
         </form>
         <p className="font-karrik text-sm text-[var(--text-color-dark)]">
