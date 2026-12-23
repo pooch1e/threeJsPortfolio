@@ -13,8 +13,8 @@
     "api": "cd worker && npm run dev",
     "full-stack": "./scripts/start-all.sh",
     "full-stack-down": "./scripts/stop-all.sh",
-    "test": "vitest --exclude '.claude/**'",
-    "test:run": "vitest run --exclude '.claude/**'",
+    "test": "vitest",
+    "test:run": "vitest run",
     "test:worker": "npm --prefix worker run test",
     "typecheck:worker": "npm --prefix worker run typecheck"
   },
