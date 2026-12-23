@@ -2,9 +2,9 @@
  * Auth routes — POST /signup, /login, /logout. Handlers are  written inline
  */
 
-import { Hono, type Context } from "hono";
+import { Hono } from "hono";
 import { sign } from "hono/jwt";
-import { setCookie, deleteCookie } from "hono/cookie";
+import { setCookie } from "hono/cookie";
 import { Env } from "../../types";
 import { comparePassword, hashPassword } from "../../lib/password";
 import { validate } from "../../lib/validate";

@@ -1,5 +1,5 @@
 /**
- * Password helpers
+ * Password helpers — hash and compare passwords with bcrypt.
  */
 import bcrypt from 'bcryptjs'
 const SALT_ROUNDS = 10;
