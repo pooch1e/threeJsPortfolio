@@ -9,6 +9,7 @@ import {sessionRoutes} from "./features/auth/auth.session.routes";
 import { meRoutes, adminRoutes } from "./features/users/users.routes";
 import { requireAuth } from "./middleware/auth";
 import { limitByAccount, limitByIp } from "./middleware/rateLimit";
+import { requireSameOrigin } from "./middleware/origin";
 import { HTTPException } from "hono/http-exception";
 import { AppError } from "./lib/errors";
 import {cors} from 'hono/cors'
@@ -23,6 +24,7 @@ app.use(
     origin: (origin, c) => (origin === c.env.FRONTEND_URL ? origin : null),
     credentials: true,
   }),
+  requireSameOrigin,
 );
 
 app.onError((err, c) => {
