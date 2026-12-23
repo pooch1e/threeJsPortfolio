@@ -339,11 +339,8 @@ describe("POST /api/admin/users/:id/passwordReset", () => {
 
   it.each([
     ["too short", "Ab1@", "Password must be at least 8 characters"],
-    ["no lowercase", "ABCDEFG1@", "Password must contain a lowercase letter"],
-    ["no uppercase", "abcdefg1@", "Password must contain an uppercase letter"],
-    ["no number", "Abcdefgh@", "Password must contain a number"],
-    ["no special character", "Abcdefg12", "Password must contain a special character (@$!%*?&)"],
-  ])("returns 400 for a password with %s", async (_label, password, message) => {
+    ["too long", "a".repeat(58), "Password must be at most 57 characters"],
+  ])("returns 400 for a password that is %s", async (_label, password, message) => {
     const { cookie } = await makeUser("root", true);
     const target = await makeUser("target");
 

@@ -25,11 +25,13 @@ app.use(
 );
 
 app.onError((err, c) => {
-  if (err instanceof HTTPException) return err.getResponse();
+  if (err instanceof HTTPException) return c.json({ error: err.message }, err.status);
   if (err instanceof AppError) return c.json({ error: err.message }, err.status);
   console.error(err);
   return c.json({ error: "Internal server error" }, 500);
 });
+
+app.notFound((c) => c.json({ error: "Not found" }, 404));
 
 // Unauthenticated
 app.get("/health", async (c) => {

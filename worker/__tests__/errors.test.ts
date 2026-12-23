@@ -42,4 +42,33 @@ describe("app.onError", () => {
     expect(res.status).toBe(401);
     expect(await res.json()).toEqual({ error: "Unauthorized" });
   });
+
+  it.each([
+    ["a short password", "/api/signup", { username: "ada", email: "ada@example.com", password: "short" }, "Password must be at least 8 characters"],
+    ["an invalid email", "/api/signup", { username: "ada", email: "nope", password: "password123" }, "Enter a valid email address"],
+    ["a missing username", "/api/login", { password: "password123" }, "Username is required"],
+  ])("answers %s with a message the page can show", async (_label, path, body, message) => {
+    const res = await postJson(path, JSON.stringify(body));
+
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: message });
+  });
+
+  it("answers malformed JSON with a JSON 400", async () => {
+    const res = await postJson("/api/login", "{not json");
+
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "Malformed JSON in request body" });
+  });
+
+  it("answers an unknown path with a JSON 404", async () => {
+    const res = await app.request("/nowhere", {}, env);
+
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({ error: "Not found" });
+  });
 });
+
+function postJson(path: string, body: string) {
+  return app.request(path, { method: "POST", headers: { "Content-Type": "application/json" }, body }, env);
+}

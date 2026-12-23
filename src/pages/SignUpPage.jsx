@@ -81,6 +81,7 @@ export default function SignUpPage() {
               className={inputClass}
               {...register("password", {
                 required: "A new password is required",
+                minLength: { value: 8, message: "Password must be at least 8 characters" },
               })}
             />
             <ErrorMessage error={errors.password?.message} type="validation" />
