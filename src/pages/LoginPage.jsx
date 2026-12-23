@@ -53,12 +53,7 @@ export default function Login() {
 
   return (
     <FieldLayout>
-      <header className="flex flex-col gap-3">
-        <h1 className="splash-title font-dirtyline">Experiments</h1>
-        <p className="font-karrik text-200 text-[var(--text-color-dark)]">
-          Interactive sketches in WebGL and WebGPU.
-        </p>
-      </header>
+      <h1 className="splash-title font-dirtyline">Experiments</h1>
       <div className="w-full max-w-md flex flex-col gap-6">
         <button
           type="button"
@@ -111,8 +106,8 @@ export default function Login() {
           <LoadingOverlay isLoading={pending} message="Signing in..." />
           <ErrorMessage error={serverError} type="api" />
         </form>
-        <p className="font-karrik text-sm text-[var(--text-color-dark)]">
-          No account?{" "}
+        <p className="flex gap-3 font-karrik text-sm text-[var(--text-color-dark)]">
+          No account?
           <Link to="/signup" className="text-[var(--object-alt)] underline underline-offset-4">
             Sign up
           </Link>

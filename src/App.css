@@ -200,13 +200,6 @@
     mask-image: linear-gradient(to bottom, #000 260px, transparent 320px);
   }
 
-  .field-caption {
-    position: absolute;
-    top: var(--space-6);
-    left: var(--space-6);
-    z-index: 1;
-  }
-
   .field-content {
     position: relative;
     display: flex;
@@ -280,14 +273,6 @@
     .dot-field {
       position: fixed;
       mask-image: linear-gradient(to right, rgb(0 0 0 / 0.16) 36%, #000 46%);
-    }
-
-    .field-caption {
-      position: fixed;
-      top: auto;
-      left: auto;
-      right: var(--space-8);
-      bottom: var(--space-6);
     }
 
     .field-content {
