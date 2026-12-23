@@ -4,9 +4,9 @@ A small pub/sub base class that nearly every "driver" class in `world/` extends.
 
 ## API
 
-- `on(_names, callback)` — registers `callback` against one or more event names. Names can be space/comma/slash-separated, and can carry a `.namespace` suffix (e.g. `'move.ascii'`) so multiple listeners on the same base event can later be removed independently. Returns `this` (chainable).
-- `off(_names)` — removes listeners matching the given name(s)/namespace(s).
-- `trigger(_name, _args)` — fires every callback registered against `_name`, passing `_args` (an array) as call arguments. Returns the last callback's return value.
+- `on(names, callback)` — listens to one or more events. Names can be space/comma/slash-separated, and can carry a `.namespace` suffix (e.g. `'move.ascii'`) so a scene can remove its own listeners by name. Returns a function that removes exactly this listener. Throws without a name or callback.
+- `off(names, callback?)` — removes matching listeners: `'move'` from every namespace, `'move.ascii'` from one, `'.ascii'` the whole namespace. A callback narrows it to that function.
+- `trigger(name, args)` — calls every match with `args` (an array), listeners without a namespace first. Returns the last one's return value, or `undefined` when nothing listens.
 
 `EventEmitter` has no events of its own — it's a pure mechanism. `Time`, `Sizes`, `Mouse`, `Resources`, and one scene's `World` (see below) each subclass it to define their own domain events.
 
