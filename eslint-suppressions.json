@@ -5,9 +5,6 @@
     }
   },
   "src/App.jsx": {
-    "local/file-header": {
-      "count": 1
-    },
     "no-console": {
       "count": 1
     },
@@ -16,11 +13,6 @@
     }
   },
   "src/components/AdminRoute.test.jsx": {
-    "local/file-header": {
-      "count": 1
-    }
-  },
-  "src/components/ExperienceCanvas.jsx": {
     "local/file-header": {
       "count": 1
     }
@@ -75,26 +67,6 @@
       "count": 1
     }
   },
-  "src/p5deprecated/AdaptivePrecision.js": {
-    "local/file-header": {
-      "count": 1
-    }
-  },
-  "src/p5deprecated/Ryoji.js": {
-    "local/file-header": {
-      "count": 1
-    }
-  },
-  "src/p5deprecated/Setup.js": {
-    "local/file-header": {
-      "count": 1
-    }
-  },
-  "src/pages/ExperienceView.jsx": {
-    "local/file-header": {
-      "count": 1
-    }
-  },
   "src/pages/HiddenShaderTestPage.jsx": {
     "local/file-header": {
       "count": 1
@@ -103,17 +75,7 @@
       "count": 1
     }
   },
-  "src/pages/HomePage.jsx": {
-    "local/file-header": {
-      "count": 1
-    }
-  },
   "src/pages/ShaderView.jsx": {
-    "local/file-header": {
-      "count": 1
-    }
-  },
-  "src/pages/SignUpPage.jsx": {
     "local/file-header": {
       "count": 1
     }
@@ -188,11 +150,6 @@
       "count": 1
     }
   },
-  "src/utils/validateSession.js": {
-    "local/file-header": {
-      "count": 1
-    }
-  },
   "tailwind.config.js": {
     "local/file-header": {
       "count": 1
@@ -232,16 +189,6 @@
     }
   },
   "world/animalWorld/actors/createRat.js": {
-    "local/file-header": {
-      "count": 1
-    }
-  },
-  "world/asciiWorld/Ascii.js": {
-    "no-shadow": {
-      "count": 1
-    }
-  },
-  "world/flowerWorld/FlowerExperience.js": {
     "local/file-header": {
       "count": 1
     }

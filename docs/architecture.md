@@ -2,14 +2,14 @@
 
 ## Project Overview
 
-This is a creative portfolio showcasing 3D graphics experiments using both Three.js and p5.js, wrapped in a React application.
+This is a creative portfolio showcasing 3D graphics experiments built with Three.js, wrapped in a React application.
 
 ```
 threejsPortfolio/
 ├── src/                    # React application
-│   ├── hooks/              # useWorld.jsx, useP5World.jsx
-│   ├── pages/              # Route pages
-│   └── p5/                 # p5.js sketch implementations
+│   ├── config/             # experienceConfig.js: the scene list and its routes
+│   ├── hooks/              # useWorld.jsx and others
+│   └── pages/              # Route pages
 ├── world/                  # Three.js world implementations
 │   ├── BaseExperience.js   # Shared scene/camera/renderer/loop machinery
 │   ├── objects/            # Camera, Renderer
@@ -24,7 +24,8 @@ threejsPortfolio/
 │   ├── portalWorld/        # Baked portal + fireflies
 │   ├── asciiWorld/         # ASCII character grid
 │   └── animalWorld/        # Animal model rendering
-├── static/                 # GLTF models, textures, HDR
+├── tslWorld/               # WebGPU/TSL base classes and scenes
+├── public/static/          # GLTF models, textures, HDR, audio
 └── docs/                   # This documentation
 ```
 
@@ -137,7 +138,7 @@ an already-disposed scene.
 | `Mouse` | NDC mouse position, raycasting for 3D interaction |
 | `Debug` | lil-gui panel for real-time parameter tweaking |
 | `EventEmitter` | Pub/sub event system for loose coupling |
-| `Resources` | Async asset loading (GLTF, HDR, textures) with progress |
+| `Resources` | Loads and frees the assets a scene names (GLTF, HDR, textures) |
 | `Helpers` | Debug helpers (axes, grid) |
 
 ### Shader Implementations (`world/shaderTestWorld/`)
@@ -172,80 +173,9 @@ Organized by effect:
 
 ---
 
-## p5.js World Architecture
+## Routes
 
-The p5.js implementation uses a functional sketch pattern integrated with React.
-
-### Integration Flow
-
-```
-┌─────────────────────────────────────┐
-│           React Page                │  ← P5Page.jsx
-├─────────────────────────────────────┤
-│         useP5World Hook             │  ← Manages p5 instance lifecycle
-├─────────────────────────────────────┤
-│           Setup Class               │  ← Wrapper (setup, draw, windowResized)
-├─────────────────────────────────────┤
-│         World Class                 │  ← Sketch implementation
-└─────────────────────────────────────┘
-```
-
-### Hook: `useP5World.jsx`
-
-React hook that manages p5.js instance lifecycle:
-- Creates Setup wrapper with WorldClass
-- Handles cleanup on unmount
-
-```javascript
-export function useP5World(WorldClass, options = {}, dependencies = []) {
-  // Creates Setup wrapper with WorldClass
-  // Handles cleanup on unmount
-}
-```
-
-### Setup Wrapper: `src/p5/Setup.js`
-
-```javascript
-export class Setup {
-  constructor(WorldClass, parent) {
-    this.p5Instance = new p5(this.sketch.bind(this), parent);
-    this.world = new WorldClass(p, width, height);
-  }
-  // Manages p5 lifecycle: setup(), draw(), windowResized()
-}
-```
-
-### Sketch Implementations (`src/p5/`)
-
-| Sketch | Description |
-|--------|-------------|
-| `Ryoji.js` | Audio-reactive grid visualization (Ryoji Ikeda-inspired) |
-| `AudioInput.js` | Web Audio API wrapper with FFT, beat detection |
-| `AdaptivePrecision.js` | Interactive cursor tracking demo |
-| `Walker.js` | Basic walker (placeholder) |
-
----
-
-## World Interaction
-
-The Three.js and p5.js worlds are **completely separate**:
-
-- **Separate React Routes**: Each runs in its own page via React Router
-- **Shared Utilities**: Both use the same `Time` class from `world/utils/Time.js` for potential sync
-- **Different Rendering Contexts**:
-  - Three.js: WebGL via `<canvas>` element
-  - p5.js: Canvas 2D or WebGL mode via p5 instance
-
-### Communication Pattern
-
-Events flow through `EventEmitter`:
-```
-Experience → World → Objects
-     ↓
-  Events (loadstart, loadcomplete)
-     ↓
-  React UI (LoadingBar)
-```
+`src/config/experienceConfig.js` lists every scene with its slug and a dynamic `import()`. `ExperienceView` serves them all at `/experience/:slug`, and `ShaderView` handles the shader page, which swaps demos at runtime.
 
 ---
 
@@ -254,9 +184,9 @@ Experience → World → Objects
 | File | Purpose |
 |------|---------|
 | `src/main.jsx` | React entry - mounts app with Router |
-| `src/App.jsx` | Routes: Home, Shader, SineWave, PointCloud, AnimalRender, P5, AdaptivePrecision |
+| `src/App.jsx` | Routes, session check and error boundaries |
+| `src/config/experienceConfig.js` | Scene registry |
 | `src/hooks/useWorld.jsx` | Three.js Experience wrapper |
-| `src/hooks/useP5World.jsx` | p5.js Setup wrapper |
 | `world/shaderTestWorld/ShaderExperience.js` | Main shader controller |
 | `world/shaderTestWorld/shaderConfig.js` | Shader registry |
 
@@ -265,8 +195,7 @@ Experience → World → Objects
 ## Technology Stack
 
 - **React 19** + React Router 7
-- **Three.js 0.180** - 3D rendering
-- **p5.js 2.2** - Creative coding
+- **Three.js 0.187** - 3D rendering, WebGL and WebGPU/TSL
 - **Vite 7** - Build tool
 - **Tailwind CSS 3.4** - Styling
 - **lil-gui** - Debug panel
