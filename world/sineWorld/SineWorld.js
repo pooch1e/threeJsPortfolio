@@ -9,7 +9,7 @@ export default class SineWorld {
     this.scene = experience.scene;
     this.sine = createSineWave({
       scene: this.scene,
-      inspector: experience.renderer.renderer.inspector,
+      inspector: experience.debug.active ? experience.renderer.renderer.inspector : null,
       params: {
         count: 100,
         size: 25,

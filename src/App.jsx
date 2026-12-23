@@ -3,6 +3,7 @@
  * per-route document title, and lazy-loads everything the login page does not
  * need so a first visit downloads no Three.js. The pages and the transition
  * overlay have separate error boundaries, so a decoration cannot take down login.
+ * /tests exists only in development.
  */
 import "./App.css";
 import { lazy, Suspense } from "react";
@@ -24,7 +25,9 @@ import Login from "./pages/LoginPage";
 
 const TransitionOverlay = lazy(() => import("./components/TransitionOverlay"));
 const SignUpPage = lazy(() => import("./pages/SignUpPage"));
-const HiddenShaderTestPage = lazy(() => import("./pages/HiddenShaderTestPage"));
+const HiddenShaderTestPage = import.meta.env.DEV
+  ? lazy(() => import("./pages/HiddenShaderTestPage"))
+  : null;
 const HomePage = lazy(() => import("./pages/HomePage"));
 const ExperienceView = lazy(() => import("./pages/ExperienceView"));
 const AdminDashboardPage = lazy(
@@ -112,14 +115,16 @@ function App() {
               }
             />
           </Route>
-          <Route
-            path="/tests"
-            element={
-              <Suspense fallback={<LoadingOverlay />}>
-                <HiddenShaderTestPage />
-              </Suspense>
-            }
-          ></Route>
+          {HiddenShaderTestPage && (
+            <Route
+              path="/tests"
+              element={
+                <Suspense fallback={<LoadingOverlay />}>
+                  <HiddenShaderTestPage />
+                </Suspense>
+              }
+            />
+          )}
           {/* No header/footer — redirect away if already logged in */}
           <Route element={<PublicOnlyRoute />}>
             <Route
