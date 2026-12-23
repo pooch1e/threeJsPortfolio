@@ -1,17 +1,22 @@
-import { BaseExperience } from "../BaseExperience.js";
+/**
+ * Entry point for the Flower scene, rendered on WebGPU. Loads the flower GLTF
+ * model, then builds the World (compute-driven particle flowers and a
+ * background text grid) once that model has finished loading.
+ */
+import { TslBaseExperience } from "../../tslWorld/TslBaseExperience.js";
 import { World } from "./World.js";
 import { Resources } from "../utils/Resources.js";
 import { sources } from "../sources/sources.js";
 
-/**
- * Entry point for the "Flower" scene, wired up by BaseExperience's shared
- * scene/camera/renderer/resize/update-loop machinery (see world/BaseExperience.js).
- * Loads the flower GLTF model, then builds the World (GPGPU particle flowers
- * + background text grid) once that model has finished loading.
- */
-export class FlowerExperience extends BaseExperience {
+export class FlowerExperience extends TslBaseExperience {
   createResources() {
-    return new Resources(sources.filter((s) => s.name === "flowerModel"));
+    return new Resources(
+      sources.filter((source) => source.name === "flowerModel"),
+    );
+  }
+
+  rendererOptions() {
+    return { directOutput: true };
   }
 
   createWorld() {

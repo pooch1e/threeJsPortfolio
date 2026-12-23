@@ -1,17 +1,14 @@
 /**
- * Composition root for the Flower scene. Owns three sub-systems and drives
- * their per-frame update()/destroy() lifecycle:
- *  - FlowerSimulation: one shared GPGPU flow-field particle simulation.
- *  - FlowerPoints (x3, positions/colors in FLOWER_PLACEMENTS below): each
- *    renders that shared simulation's particle texture at its own position
- *    with its own color palette.
- *  - FlowerTextGrid: decorative scrolling-text tiles parented to the camera,
+ * Composition root for the Flower scene. Owns three sub-systems:
+ *  - createFlowerSimulation: one shared flow-field particle simulation.
+ *  - createFlower (x3, FLOWER_PLACEMENTS below): each draws that shared
+ *    simulation at its own position with its own palette.
+ *  - createTextGrid: decorative scrolling-text tiles parented to the camera,
  *    so they read as a fixed background regardless of camera orbit.
  */
-import FlowerSimulation from "./FlowerSimulation";
-import FlowerPoints from "./FlowerPoints";
-import FlowerTextGrid from "./FlowerTextGrid";
-import { Color } from "three";
+import { createFlower } from "./actors/createFlower.js";
+import { createFlowerSimulation } from "./actors/createFlowerSimulation.js";
+import { createTextGrid } from "./actors/createTextGrid.js";
 
 const FLOWER_PLACEMENTS = [
   {
@@ -38,20 +35,32 @@ export class World {
   constructor(experience) {
     this.experience = experience;
     this.scene = experience.scene;
-    this.resources = experience.resources;
 
-    this.simulation = new FlowerSimulation(experience);
-    this.flowers = FLOWER_PLACEMENTS.map(
-      (placement) => new FlowerPoints(experience, this.simulation, placement),
+    experience.renderer.setClearColor("#C3C0C2");
+
+    this.simulation = createFlowerSimulation({
+      scene: this.scene,
+      resources: experience.resources,
+      renderer: experience.renderer.renderer,
+      debug: experience.debug,
+      params: { span: 3, fieldInfluence: 0.5, decayPerSecond: 0.3 },
+    });
+    this.flowers = FLOWER_PLACEMENTS.map((placement) =>
+      createFlower({
+        scene: this.scene,
+        simulation: this.simulation,
+        params: { ...placement, size: 0.005 },
+      }),
     );
-    this.textGrid = new FlowerTextGrid(experience);
-
-    this.scene.background = new Color("#C3C0C2");
+    this.textGrid = createTextGrid({
+      scene: this.scene,
+      camera: experience.camera.perspectiveCamera,
+      sizes: experience.sizes,
+    });
   }
 
   update(time) {
     this.simulation.update(time);
-    this.flowers.forEach((flower) => flower.update());
     this.textGrid.update();
   }
 

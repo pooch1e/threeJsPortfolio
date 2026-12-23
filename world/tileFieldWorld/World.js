@@ -1,10 +1,9 @@
 /**
  * Composition root for the Tile Field. Owns the scene's parameters — a mutable
- * copy of tileFieldConfig, which the debug panel edits in place and TileField
- * reads on every step — and builds the grid once its sprites have loaded.
+ * copy of tileFieldConfig, which the debug panel edits in place and the tile
+ * field actor reads on every step — and builds the grid once its sprites have loaded.
  */
-import { Color } from "three";
-import { TileField } from "./TileField";
+import { createTileField } from "./actors/createTileField";
 import { DEFAULTS, FIELDS, RULES, SPRITES } from "./tileFieldConfig";
 
 export class World {
@@ -25,13 +24,24 @@ export class World {
       })),
     };
 
-    this.scene.background = new Color(this.params.background);
+    this.applyBackground();
 
     this.setDebug();
 
     this.resources.on("ready", () => {
-      this.tileField = new TileField(experience, this.params);
+      this.tileField = createTileField({
+        scene: this.scene,
+        camera: experience.camera,
+        sizes: experience.sizes,
+        mouse: experience.mouse,
+        resources: this.resources,
+        params: this.params,
+      });
     });
+  }
+
+  applyBackground() {
+    this.experience.renderer.setClearColor(this.params.background);
   }
 
   setDebug() {
@@ -42,7 +52,7 @@ export class World {
     this.debugFolder
       .addColor(this.params, "background")
       .name("Background")
-      .onChange((value) => this.scene.background.set(value));
+      .onChange(() => this.applyBackground());
 
     this.debugFolder.add(this.params, "valueMin", 0, 0.9, 0.01);
     this.debugFolder.add(this.params, "alphaThreshold", 0, 1, 0.01);

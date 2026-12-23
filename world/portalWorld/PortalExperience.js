@@ -1,15 +1,21 @@
 /**
- * Entry point for the Portal scene. Loads the baked portal model and its
- * texture, then builds the World.
+ * Entry point for the Portal scene, rendered on WebGPU. Loads only the portal
+ * model, then builds the World.
  */
 import { World } from "./World.js";
-import { BaseExperience } from "../BaseExperience.js";
+import { TslBaseExperience } from "../../tslWorld/TslBaseExperience.js";
 import { Resources } from "../utils/Resources.js";
 import { sources } from "../sources/sources.js";
 
-export class PortalExperience extends BaseExperience {
+export class PortalExperience extends TslBaseExperience {
   createResources() {
-    return new Resources(sources);
+    return new Resources(
+      sources.filter((source) => source.name === "portalModel"),
+    );
+  }
+
+  rendererOptions() {
+    return { directOutput: true };
   }
 
   createWorld() {

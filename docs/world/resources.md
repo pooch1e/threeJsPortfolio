@@ -52,13 +52,13 @@ this.resource = this.world.resources.items.foxModel;
 ```
 
 ```js
-// world/portalWorld/Portal.js
-// reads portalModel, portalMap
+// world/portalWorld/actors/createPortalModel.js
+const model = resources.items.portalModel?.scene;
 ```
 
 ```js
-// world/flowerWorld/Flower.js
-this.model = this.resources.items.flowerModel;
+// world/flowerWorld/actors/createFlowerSimulation.js
+const model = resources.items.flowerModel.scene;
 ```
 
 ## Real `Resources` vs. stub `EventEmitter`
@@ -74,6 +74,8 @@ A scene's `World` constructor takes one of two paths:
   Used by: `portalWorld`, `animalWorld`, `shaderTestWorld` (in its `World`, not its `Experience`), `flowerWorld`.
 
 - **Stub `EventEmitter`** — `this.resources = new EventEmitter()`, used purely to keep the constructor signature consistent across scenes even though nothing is ever loaded or triggered. Used by scenes with no external assets: `rectPerception`, `pointCloudWorld`, `sineWorld`, `asciiWorld`, and `shaderTestWorld`'s `Experience` itself (its `World` swaps in the real `Resources`).
+
+WebGPU scenes build their `World` only after the renderer has initialised, by which time a warm cache may already have finished loading. `Resources.on('ready', …)` therefore runs a late subscriber's callback at once instead of leaving the scene blank.
 
 If you're adding a new scene, check whether it needs external assets before deciding which path to take — the stub keeps the constructor shape identical, so switching later is a small change, not a rewrite.
 

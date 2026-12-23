@@ -1,6 +1,6 @@
 /**
  * tileFieldHelpers — the Tile Field's grid geometry, kept pure and away from
- * the GPU so it can be tested. The band logic itself lives in the vertex shader
+ * the GPU so it can be tested. The band logic itself lives in the vertex stage
  * and cannot be, so what feeds it is verified here instead.
  *
  * The scene works in cell units: one world unit is one cell, which is what

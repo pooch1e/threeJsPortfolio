@@ -67,7 +67,7 @@ Each folder under `world/` is a self-contained Three.js experience,
 dynamically routed via `/experience/:slug`:
 
 - **`animalWorld`** — GLTF model loading, environment/lighting setup (Fox, Rat)
-- **`portalWorld`** — baked lighting, custom portal shader, Draco-compressed GLTF
+- **`portalWorld`** — area-lit Draco-compressed GLTF with TSL firefly particles
 - **`shaderTestWorld`** — a suite of standalone shader demos: procedural terrain, GPU particle flow fields, fireworks, galaxy, coffee smoke, wobbly sphere, hologram, halftone, post-processing pipeline, and more
 - **`flowerWorld`** — GPU particle simulation driving a text/point-cloud effect
 - **`tileFieldWorld`**, **`sineWorld`**, **`pointCloudWorld`**, **`asciiWorld`**, **`rectPerception`** — further shader and procedural-geometry experiments
