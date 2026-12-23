@@ -58,7 +58,6 @@ export default class Waves {
     this.mesh = new Mesh(this.geometry, this.shaderMaterial);
 
     this.mesh.rotation.x = -Math.PI * 0.5;
-    console.log(this.mesh.rotation.z);
     this.scene.add(this.mesh);
   }
 

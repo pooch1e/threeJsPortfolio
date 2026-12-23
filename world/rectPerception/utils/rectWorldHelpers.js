@@ -13,7 +13,7 @@ const PRESET_SPREAD = 0.75;
   of ribbons in a group, their width and offset
 */
 export function createGroupSpecs(ribbonCountLength, offset, spacing) {
-  let result = [];
+  const result = [];
 
   for (let i = 0; i < ribbonCountLength; i++) {
     const ribbonCount = randomInt(1, 15);
@@ -35,7 +35,7 @@ export function createGroupSpecs(ribbonCountLength, offset, spacing) {
 // returns number[]
 export function computeGroupOffsets(groupSpecs, groupGap) {
   let start = 0;
-  let offsets = [];
+  const offsets = [];
   for (let i = 0; i < groupSpecs.length; i++) {
     const leftEdge = start;
     start += groupSpecs[i].width + groupGap;

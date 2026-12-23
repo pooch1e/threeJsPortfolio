@@ -122,7 +122,6 @@ export class Resources extends EventEmitter {
     this.loaded++;
 
     if (this.loaded === this.toLoad) {
-      console.log('All resources loaded!');
       this.isReady = true;
       this.trigger('ready');
     }
