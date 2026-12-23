@@ -61,9 +61,11 @@ needs it.
 
 ## Deploy the frontend (Workers Builds, from Git)
 
-The repo root holds a second Worker, `threejs-portfolio-web`, that only serves
-`dist/` (root `wrangler.toml`). `not_found_handling = "single-page-application"`
-makes deep links like `/admin/users/:id` load `index.html`.
+The repo root holds a second Worker, `threejs-portfolio-web`, that serves `dist/`
+(root `wrangler.toml`). Its script, `site-worker/index.js`, runs only when no file
+matches: it loads `index.html` for deep links like `/admin/users/:id` and returns
+a 404 for missing `/assets/*` and `/static/*` files. Why:
+[seo-and-caching.md](seo-and-caching.md#missing-files-and-app-routes-site-worker).
 
 Both config files must stay `wrangler.toml`. Wrangler prefers a
 `wrangler.json`/`wrangler.jsonc` in any parent directory over a `wrangler.toml`

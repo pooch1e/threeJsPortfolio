@@ -127,7 +127,7 @@ Full reasoning: [docs/adr/0002-move-to-cloudflare.md](docs/adr/0002-move-to-clou
 
 | Layer | Service | Why |
 |---|---|---|
-| Frontend | **Cloudflare Workers (static assets)** | `dist/` served at `arczpng.com`, SPA fallback for React Router; root `wrangler.toml` |
+| Frontend | **Cloudflare Workers (static assets)** | `dist/` served at `arczpng.com`; `site-worker/` handles React Router paths and missing files; root `wrangler.toml` |
 | API + database | **Cloudflare Workers + D1** | Hono at `api.arczpng.com`, no cold starts, free tier is ample at this traffic; `worker/wrangler.toml` |
 
 Both Workers deploy through Workers Builds on every push to `main`: the frontend

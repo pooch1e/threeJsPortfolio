@@ -93,6 +93,25 @@ For `/static/*`, a visitor may see an old file for a day. For the week after
 that, a supporting browser shows the old copy once while it fetches the new one.
 If a replacement has to show at once, rename the file.
 
+### Missing files and app routes (`site-worker/`)
+
+`/homepage` is not a file, so something has to answer it with `index.html`.
+Cloudflare's `single-page-application` setting does that for every unknown path,
+including a missing `/assets/old-chunk.js`, and `_headers` then marks that HTML
+as cacheable for a year. A browser that asked for an old chunk after a deploy
+could keep HTML in place of JavaScript.
+
+So that setting is off, and a small Worker script answers requests that match no file:
+
+| Request | Answer |
+|---|---|
+| Missing `/assets/*` or `/static/*` | plain 404, `no-store` |
+| Anything else | `index.html`, 200, `must-revalidate`; `noindex` on `/admin` and `/tests` |
+
+Files that exist never reach the script, so they stay free. App routes such as
+`/homepage` now count as Worker requests, one per full page load. `_headers`
+does not apply to what the script returns, so it sets its own headers.
+
 When several `_headers` rules match, Cloudflare merges them and joins repeated
 headers with a comma. That is why `Cache-Control` must never go under `/*`.
 
@@ -149,17 +168,8 @@ build also emits Three.js's own hashed copies of the decoders. Removing
 3. **Shrink or defer the audio.** 3–6 MB on two scenes.
 4. **Add an `og:image`** (1200×630 screenshot of a scene) and switch
    `twitter:card` to `summary_large_image`.
-5. **Missing files return the app with a 200.** The single-page fallback answers
-   `/assets/<missing>.js` with `index.html`, and the one-year `immutable` header
-   applies to that too. This pass introduced that risk; the fallback used to be
-   `must-revalidate`. A tab left open across a deploy can ask for an old chunk and
-   cache HTML under its URL, which breaks that visitor if a rollback brings the
-   URL back. The same could happen if a request for a new chunk is answered by
-   the old version mid-rollout; how likely that is on Cloudflare is unconfirmed.
-   The visitor stays broken until the chunk's hash changes or they clear their
-   cache. Assets-only config cannot vary headers by status; a
-   small Worker script in front of `/assets/*` could return a real 404.
-   Separately, unknown page URLs show a blank page and need a "not found" route.
+5. **Add a "not found" page.** Unknown page URLs return the app with a 200 and
+   render nothing. They need a catch-all route in `App.jsx`.
 6. **Clear out unreferenced files.** About 17 MB off each deploy.
 7. **Replace the favicon**, which is still the Vite logo, and add a tested CSP.
 
