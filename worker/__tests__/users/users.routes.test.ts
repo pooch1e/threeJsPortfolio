@@ -281,6 +281,35 @@ describe("PUT /api/admin/users/:id", () => {
   });
 });
 
+describe("an admin acting on their own account", () => {
+  it("cannot delete it", async () => {
+    const { userId, cookie } = await makeUser("root", true);
+
+    const res = await call("DELETE", `/api/admin/users/${userId}`, cookie);
+
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: "You cannot delete your own account" });
+    expect((await call("GET", "/api/admin/users", cookie)).status).toBe(200);
+  });
+
+  it("cannot remove its admin access", async () => {
+    const { userId, cookie } = await makeUser("root", true);
+
+    const res = await call("PUT", `/api/admin/users/${userId}`, cookie, { isAdmin: false });
+
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: "You cannot remove your own admin access" });
+  });
+
+  it("can still edit its name", async () => {
+    const { userId, cookie } = await makeUser("root", true);
+
+    const res = await call("PUT", `/api/admin/users/${userId}`, cookie, { name: "Root", isAdmin: true });
+
+    expect(res.status).toBe(200);
+  });
+});
+
 describe("DELETE /api/admin/users/:id", () => {
   it("deletes the user", async () => {
     const { cookie } = await makeUser("root", true);

@@ -3,13 +3,15 @@
  * /admin/users (list, get, update, delete, passwordReset).
  *
  * meRoutes is mounted behind requireAuth; adminRoutes is mounted behind requireAuth
- * and applies requireAdmin to everything registered on it. Response bodies use the
+ * and applies requireAdmin to everything registered on it. Admins cannot delete or
+ * demote themselves, which guarantees that at least one admin always remains. Response bodies use the
  * camelCase field names the frontend reads (isAdmin, createdAt, totalPages).
  */
 import { Hono } from "hono";
 import { requireAdmin } from "../../middleware/admin";
 import { hashPassword } from "../../lib/password";
 import { validate } from "../../lib/validate";
+import { AppError } from "../../lib/errors";
 import type { Env } from "../../types";
 import {
   countUsers,
@@ -86,6 +88,9 @@ adminRoutes.put(
   async (c) => {
     const { id } = c.req.valid("param");
     const { name, email, isAdmin } = c.req.valid("json");
+    if (isAdmin === false && id === c.get("userId")) {
+      throw new AppError("You cannot remove your own admin access", 409);
+    }
     const user = await updateUser(c.env.DB, id, { name, email, isAdmin });
     return c.json(serializeUser(user));
   },
@@ -93,6 +98,7 @@ adminRoutes.put(
 
 adminRoutes.delete("/users/:id", validate("param", userIdParamSchema), async (c) => {
   const { id } = c.req.valid("param");
+  if (id === c.get("userId")) throw new AppError("You cannot delete your own account", 409);
   await deleteUser(c.env.DB, id);
   return c.json({ message: "Successfully deleted user" });
 });
