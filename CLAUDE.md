@@ -11,8 +11,8 @@ npm run dev                                   # frontend only (port 5173)
 cd worker && npm install
 npm run db:migrate && npm run db:seed         # local D1
 npm run dev                                   # API (port 8787)
-npm run lint                                  # ESLint
-cd worker && npm test                         # Worker tests (workerd, in-memory D1)
+npm run check                                 # every gate CI runs: lint, tests, build, Worker typecheck and tests
+npm run check -- lint test:run                # only the named gates
 ```
 
 From the root, `npm run full-stack` starts the Worker API and Vite together (`scripts/start-all.sh`); `npm run api` starts just the Worker.
@@ -23,12 +23,15 @@ From the root, `npm run full-stack` starts the Worker API and Vite together (`sc
 
 ```
 src/          React app (pages, hooks, components, store, utils)
-world/        Three.js world implementations (one folder per scene)
+world/        Three.js scenes (one folder per scene) plus shared objects/, utils/ and sources/
+tslWorld/     WebGPU/TSL base classes and scenes (three/webgpu)
+utils/        Pure helpers shared by scenes
 worker/       Hono API on Cloudflare Workers + D1
 site-worker/  Frontend Worker script: app routes and 404s for missing files
 server/       DEPRECATED Go REST API (historical, learning project)
 docs/         Architecture and deployment docs
-static/       GLTF models, HDR textures, videos
+public/static/  Models, textures, audio and the Draco decoder, served at /static/
+eslint-rules/ Local lint rules
 ```
 
 ---
@@ -39,8 +42,8 @@ static/       GLTF models, HDR textures, videos
 - Every file gets a JSDoc-style header comment at the top summarizing what the file does:
   ```js
   /**
-   * ComputerPage — renders the Three.js computer scene with video texture,
-   * presentation controls, and GSAP-driven zoom transitions.
+   * TileField — the grid itself. One mesh per rule, all six sharing a single
+   * geometry, so a rule costs a draw call rather than a copy of the grid.
    */
   ```
 - Inline comments are only acceptable to explain non-obvious *why* (a workaround, a hidden constraint, a subtle invariant) — never *what*.
@@ -50,17 +53,24 @@ static/       GLTF models, HDR textures, videos
 ## Frontend (React + Three.js)
 
 - React 19, React Router 7, Vite 7, Tailwind CSS 3.4
-- Three.js 0.180, p5.js 2.2, GSAP, Zustand
+- Three.js 0.187 (`three` and `three/webgpu` + TSL), GSAP, Zustand
 - **No TypeScript** — pure JSX
 - GLSL shaders imported via `vite-plugin-glsl`
 
-**Architecture:** `src/main.jsx` → `App.jsx` (routes) → page → `useWorld.jsx` hook → `Experience` class → `World` → objects/components
+**Architecture:** `src/main.jsx` → `App.jsx` (routes) → `ExperienceView` → `useWorld.jsx` hook → `Experience` class → `World` → objects/components
 
 Full details: [docs/architecture.md](docs/architecture.md)
 
-**Three.js pattern:** Every scene follows `Experience → World → Objects`. Core utilities (`Time`, `Sizes`, `Mouse`, `Debug`, `Resources`, `EventEmitter`) live in `world/utils/`.
+**Three.js pattern:** Every scene follows `Experience → World → Objects`, extending `world/BaseExperience.js` (WebGL) or `tslWorld/TslBaseExperience.js` (WebGPU). Core utilities (`Time`, `Sizes`, `Mouse`, `Debug`, `Resources`, `EventEmitter`) live in `world/utils/`.
 
-**In progress:** `world/computer/` — ComputerPage with video texture, presentation controls, GSAP zoom. See [world/computer/PLAN.md](world/computer/PLAN.md).
+**Adding a scene:**
+
+1. Create `world/<name>World/` with an Experience that extends a base class and implements `createWorld()`.
+2. Register it in `src/config/experienceConfig.js` with a dynamic `import()`, never a static one.
+3. In `createResources()`, load only the sources the scene uses. Filter `sources`; do not pass the whole list.
+4. Handle resources that are already loaded: check `resources.isReady` before listening for `ready`. `TslBaseExperience` builds the world after an async renderer start, so the event may have already fired.
+5. Give everything you create an owner whose `destroy()` releases it: geometries, materials, textures in uniforms, render targets, debug folders and listeners. Namespace listeners (`resize.<name>`) and remove them by that name; `off()` ignores a callback argument.
+6. Put maths in pure helpers with tests. Check the visuals in a browser: enter, leave, re-enter and resize.
 
 ---
 
@@ -93,6 +103,20 @@ In production `JWT_SECRET` is a Cloudflare Worker Secret; `APP_ENV` and `FRONTEN
 
 ---
 
+## Definition of done for agents
+
+1. Work on a branch, one concern per branch. Never commit to `main`.
+2. `npm run check` passes. Report the result of each gate, including any you could not run. The Worker tests need to open a local port, which a sandbox may block.
+3. A behaviour change has a test that fails without it.
+4. For anything visual, say whether you looked at it in a browser. Tests here do not render WebGL.
+5. Docs that the change makes wrong are fixed in the same branch.
+
+**Lint is a ratchet.** `eslint-suppressions.json` lists violations that predate the rules. Fix new violations rather than suppressing them or raising `--max-warnings`. After fixing an old one, run `npm run lint:prune`.
+
+**Import boundaries (enforced by lint):** `world/`, `tslWorld/` and `utils/` never import `src/` or React. The frontend never imports `worker/`. `src/` and the shared parts of `world/` never statically import `three/webgpu`, `three/tsl` or `tslWorld/`.
+
+---
+
 ## Key docs
 
 | Doc | Contents |
@@ -102,5 +126,5 @@ In production `JWT_SECRET` is a Cloudflare Worker Secret; `APP_ENV` and `FRONTEN
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Cloudflare Workers + D1 deployment |
 | [docs/adr/0002-move-to-cloudflare.md](docs/adr/0002-move-to-cloudflare.md) | Why Go/Cloud Run was replaced by Cloudflare |
 | [docs/admin-frontend-epic.md](docs/admin-frontend-epic.md) | Admin frontend epic (API contract still valid) |
-| [world/computer/PLAN.md](world/computer/PLAN.md) | Computer scene implementation plan |
+| [docs/code-quality-report.md](docs/code-quality-report.md) | Code review findings, roadmap and SDLC |
 | Historical (Go, deprecated) | [docs/backend-architecture.md](docs/backend-architecture.md), [docs/phase2-backend.md](docs/phase2-backend.md), [docs/admin-plan.md](docs/admin-plan.md), [docs/admin-endpoints-review.md](docs/admin-endpoints-review.md) |

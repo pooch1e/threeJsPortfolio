@@ -6,12 +6,17 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 2 --pass-on-unpruned-suppressions",
+    "lint:prune": "eslint . --prune-suppressions",
+    "check": "node scripts/check.js",
     "preview": "vite preview",
     "api": "cd worker && npm run dev",
     "full-stack": "./scripts/start-all.sh",
     "full-stack-down": "./scripts/stop-all.sh",
-    "test": "vitest"
+    "test": "vitest",
+    "test:run": "vitest run",
+    "test:worker": "npm --prefix worker run test",
+    "typecheck:worker": "npm --prefix worker run typecheck"
   },
   "dependencies": {
     "gsap": "^3.14.1",

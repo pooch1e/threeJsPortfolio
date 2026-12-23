@@ -3,7 +3,8 @@ export class Renderer {
   constructor({ canvas, sizes, scene, camera }) {
     this.canvas = canvas;
     this.sizes = sizes;
-    (this.scene = scene), (this.camera = camera);
+    this.scene = scene;
+    this.camera = camera;
     this.usePostProcessing = false;
 
     this.renderer = new WebGLRenderer({

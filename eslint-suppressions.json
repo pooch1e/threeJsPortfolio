@@ -1,0 +1,424 @@
+{
+  "postcss.config.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/App.jsx": {
+    "local/file-header": {
+      "count": 1
+    },
+    "no-console": {
+      "count": 1
+    },
+    "no-duplicate-imports": {
+      "count": 1
+    }
+  },
+  "src/components/AdminRoute.test.jsx": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/components/ExperienceCanvas.jsx": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/components/ProtectedRoute.jsx": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/components/ProtectedRoute.test.jsx": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/components/PublicOnlyRoute.jsx": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/components/PublicOnlyRoute.test.jsx": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/components/icons/Icon.jsx": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/components/icons/index.jsx": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/config/experienceConfig.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/hooks/useWorld.jsx": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/layout/HomeStyle.jsx": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/main.jsx": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/p5deprecated/AdaptivePrecision.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/p5deprecated/Ryoji.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/p5deprecated/Setup.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/pages/ExperienceView.jsx": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/pages/HiddenShaderTestPage.jsx": {
+    "local/file-header": {
+      "count": 1
+    },
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/HomePage.jsx": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/pages/ShaderView.jsx": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/pages/SignUpPage.jsx": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/store/transitionStore.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/store/user.test.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/test/setup.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/utils/admin/deleteUser.test.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/utils/admin/getUser.test.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/utils/admin/listUsers.test.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/utils/admin/resetPassword.test.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/utils/admin/updateUser.test.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/utils/api.test.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/utils/postLogin.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/utils/postLogin.test.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/utils/postLogout.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/utils/postLogout.test.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/utils/postSignup.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "src/utils/validateSession.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "tailwind.config.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "tslWorld/patterns/PatternExperience.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "tslWorld/patterns/PatternWorld.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "tslWorld/worldRbiTest/RbiFinalWorld.js": {
+    "no-shadow": {
+      "count": 1
+    }
+  },
+  "tslWorld/worldRbiTest/RbiWorld.js": {
+    "local/file-header": {
+      "count": 1
+    },
+    "no-shadow": {
+      "count": 1
+    }
+  },
+  "utils/helpers.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/animalWorld/actors/createFox.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/animalWorld/actors/createRat.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/asciiWorld/Ascii.js": {
+    "no-shadow": {
+      "count": 1
+    }
+  },
+  "world/flowerWorld/FlowerExperience.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/objects/Renderer.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/pointCloudWorld/actors/createPointCloud.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/pointCloudWorld/utils/pointHelpers.test.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/rectPerception/utils/rectWorldHelpers.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/rectPerception/utils/rectWorldHelpers.test.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/shaderTestWorld/BasicShader.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/shaderTestWorld/CoffeeSmoke.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/shaderTestWorld/Earth.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/shaderTestWorld/Environment.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/shaderTestWorld/Fireworks.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/shaderTestWorld/Galaxy.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/shaderTestWorld/GppuFlowField.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/shaderTestWorld/Halftone.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/shaderTestWorld/Hologram.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/shaderTestWorld/LeePerry.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/shaderTestWorld/LightingBasics.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/shaderTestWorld/ParticleAnimation.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/shaderTestWorld/ParticleMorph.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/shaderTestWorld/PostProcessing.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/shaderTestWorld/ProceduralTerrain.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/shaderTestWorld/SlicedModel.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/shaderTestWorld/Waves.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/shaderTestWorld/WobblySphere.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/shaderTestWorld/shaderConfig.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/sources/sources.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/tileFieldWorld/utils/tileFieldHelpers.test.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/utils/Debug.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/utils/EventEmitter.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/utils/Helpers.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/utils/Sizes.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/utils/Time.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/utils/Wave.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/utils/audioHelpers.test.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/utils/disposeScene.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  },
+  "world/utils/disposeScene.test.js": {
+    "local/file-header": {
+      "count": 1
+    }
+  }
+}

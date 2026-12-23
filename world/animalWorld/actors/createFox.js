@@ -3,7 +3,6 @@ import { disposeScene } from "../../utils/disposeScene";
 
 export const createFox = ({ scene, resources, debug}) => {
   let debugFolder;
-  let animationMixer;
 
   const resource = resources.items.foxModel;
 
@@ -13,7 +12,7 @@ export const createFox = ({ scene, resources, debug}) => {
   scene.add(model);
 
   // animation
-  let animations = {};
+  const animations = {};
 
   animations.play = (name) => {
     const newAction = animations.actions[name];
@@ -26,7 +25,7 @@ export const createFox = ({ scene, resources, debug}) => {
     animations.actions.current = newAction;
   };
 
-  animationMixer = new AnimationMixer(model);
+  const animationMixer = new AnimationMixer(model);
 
   animations.actions = {};
   animations.actions.idle = animationMixer.clipAction(resource.animations[0]);
