@@ -8,6 +8,7 @@ import {publicAuthRoutes} from "./features/auth/auth.routes";
 import {sessionRoutes} from "./features/auth/auth.session.routes";
 import { meRoutes, adminRoutes } from "./features/users/users.routes";
 import { requireAuth } from "./middleware/auth";
+import { limitByAccount, limitByIp } from "./middleware/rateLimit";
 import { HTTPException } from "hono/http-exception";
 import { AppError } from "./lib/errors";
 import {cors} from 'hono/cors'
@@ -44,6 +45,9 @@ app.get("/health", async (c) => {
 });
 
 const api = new Hono<Env>();
+
+api.use("/signup", limitByIp);
+api.use("/login", limitByIp, limitByAccount);
 
 // Public: registered before requireAuth, so they respond without ever reaching it
 api.route("/", publicAuthRoutes);

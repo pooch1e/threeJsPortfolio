@@ -18,6 +18,11 @@ export default defineConfig({
 		cloudflareTest({
 			wrangler: { configPath: "./wrangler.toml" },
 			miniflare: {
+				// the suites log in far more often than a person would; rateLimit.test.ts passes its own limiters
+				ratelimits: {
+					AUTH_IP_LIMITER: { namespace_id: "1001", simple: { limit: 100_000, period: 60 } },
+					AUTH_ACCOUNT_LIMITER: { namespace_id: "1002", simple: { limit: 100_000, period: 60 } },
+				},
 				bindings: {
 					// pinned here because wrangler.toml [vars] holds production values and CI has no .dev.vars
 					JWT_SECRET: "test-jwt-secret-at-least-32-characters",

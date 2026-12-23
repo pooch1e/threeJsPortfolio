@@ -15,6 +15,10 @@ import { sessionCookieFlags } from "./utils";
 
 const SESSION_SECONDS = 60 * 60;
 
+// Compared against when the username is unknown, so that reply takes as long as one for
+// a wrong password and does not reveal which usernames exist. Matches no real password.
+const DECOY_HASH = "$2b$10$msaGh9LvsjyipSDomI/0/uBXyh5P2XT3vYn/na/hJqQ/8899SB2XC";
+
 export const publicAuthRoutes = new Hono<Env>()
   .post("/signup", validate("json", signUpSchema), async (c) => {
   const { username, email, password } = c.req.valid("json");
@@ -28,10 +32,12 @@ export const publicAuthRoutes = new Hono<Env>()
   const { username, password } = c.req.valid("json");
 
   const user = await findUserByUsername(c.env.DB, username).catch((err) => {
-    throw err instanceof UserNotFoundError ? new InvalidCredentialsError() : err;
+    if (err instanceof UserNotFoundError) return null;
+    throw err;
   });
 
-  if (!(await comparePassword(password, user.passwordHash))) {
+  const passwordMatches = await comparePassword(password, user?.passwordHash ?? DECOY_HASH);
+  if (!user || !passwordMatches) {
     throw new InvalidCredentialsError();
   }
 
