@@ -178,13 +178,7 @@ export default function AdminUserDetailPage() {
                     className={inputClass}
                     {...passwordForm.register("password", {
                       required: "A new password is required",
-                      validate: {
-                        length: (v) => v.length >= 8 || "Min 8 characters",
-                        lower: (v) => /[a-z]/.test(v) || "Needs a lowercase letter",
-                        upper: (v) => /[A-Z]/.test(v) || "Needs an uppercase letter",
-                        digit: (v) => /\d/.test(v) || "Needs a digit",
-                        special: (v) => /[@$!%*?&]/.test(v) || "Needs a special character (@$!%*?&)",
-                      },
+                      minLength: { value: 8, message: "Password must be at least 8 characters" },
                     })}
                   />
                   <ErrorMessage error={passwordForm.formState.errors.password?.message} type="validation" />

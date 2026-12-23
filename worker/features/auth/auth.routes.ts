@@ -5,9 +5,9 @@
 import { Hono, type Context } from "hono";
 import { sign } from "hono/jwt";
 import { setCookie, deleteCookie } from "hono/cookie";
-import { zValidator } from "@hono/zod-validator";
 import { Env } from "../../types";
 import { comparePassword, hashPassword } from "../../lib/password";
+import { validate } from "../../lib/validate";
 import { InvalidCredentialsError, UserNotFoundError } from "../../lib/errors";
 import { loginSchema, signUpSchema } from "./auth.schemas";
 import { createUser, findUserByUsername } from "./auth.queries";
@@ -16,7 +16,7 @@ import { sessionCookieFlags } from "./utils";
 const SESSION_SECONDS = 60 * 60;
 
 export const publicAuthRoutes = new Hono<Env>()
-  .post("/signup", zValidator("json", signUpSchema), async (c) => {
+  .post("/signup", validate("json", signUpSchema), async (c) => {
   const { username, email, password } = c.req.valid("json");
 
   const passwordHash = await hashPassword(password);
@@ -24,7 +24,7 @@ export const publicAuthRoutes = new Hono<Env>()
 
   return c.json({ ok: true }, 201);
   })
-  .post("/login", zValidator("json", loginSchema), async (c) => {
+  .post("/login", validate("json", loginSchema), async (c) => {
   const { username, password } = c.req.valid("json");
 
   const user = await findUserByUsername(c.env.DB, username).catch((err) => {
