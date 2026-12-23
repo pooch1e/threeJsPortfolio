@@ -13,7 +13,8 @@ export default defineConfig({
     globals: true,
     setupFiles: './src/test/setup.js',
     // The Worker suite runs in workerd through its own config (cd worker && npm test)
-    exclude: [...configDefaults.exclude, 'worker/**'],
+    // and .claude/worktrees holds agents' full checkouts of this repo
+    exclude: [...configDefaults.exclude, 'worker/**', '.claude/**'],
   },
   plugins: [
     react(),
