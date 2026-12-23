@@ -8,7 +8,7 @@ Eight scene directories exist under `world/` (excluding shared `world/objects/`,
 
 3. **`portalWorld`** (route `/portalblend`) — `PortalExperience` (WebGPU, loads only `portalModel`) → `World` (real [`Resources`](resources.md)) → `createPortalModel`, `createPortalLight` (a diffuse-only `RectAreaLight`) and `createFireflies` (additive TSL sprites).
 
-4. **`asciiWorld`** (route `/ascii`) — `AsciiExperience` (adds `Mouse` + `stats.js` FPS panel) → `World` → `Ascii`. Full-screen shader effect rendering a grid of glyphs (ASCII-art look) via a `DataTexture` glyph atlas and custom GLSL, with mouse-driven ripple interaction.
+4. **`asciiWorld`** (route `/ascii`) — `AsciiExperience` (WebGPU, adds `Mouse`) → `World` → `createAsciiGrid`. A plane rendering a grid of glyphs (ASCII-art look) in TSL from a canvas glyph atlas and a per-cell `DataTexture`, with mouse-driven ripple interaction. Glyph selection lives in `utils/asciiHelpers.js`.
 
 5. **`shaderTestWorld`** (route `/shaders`) — `ShaderExperience` (adds `Mouse` + `stats.js`) → `World extends EventEmitter` → dynamically-loaded "shader practice" modules. `World` uses `shaderConfig.js` (registry key → dynamic `import()`) covering ~16 mini demos: basic, waves, galaxy, Lee Perry Smith, coffee smoke, hologram, fireworks, lighting basics, halftone, earth, particles animation, morphing particles, GPGPU flow field, wobbly sphere, procedural terrain, sliced model, post-processing. `loadPractice(key)` swaps the active shader class at runtime, emitting `'loadstart'`/`'loadcomplete'` (see [event-emitter.md](event-emitter.md)) and disposing the previous shader's mesh/geometry/material. Effectively a sub-router of many WebGL/GLSL demos inside one scene.
 

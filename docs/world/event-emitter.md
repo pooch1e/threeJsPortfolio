@@ -16,7 +16,7 @@ A small pub/sub base class that nearly every "driver" class in `world/` extends.
 |---|---|---|
 | `Time` (`world/utils/Time.js`) | `'tick'` — every `requestAnimationFrame` | every `*Experience.update()` |
 | `Sizes` (`world/utils/Sizes.js`) | `'resize'` — on construction, and on `window`'s `resize` | every `*Experience.resize()` |
-| `Mouse` (`world/utils/Mouse.js`) | `'click'`, `'move'` — each with `[position, event]` | `Ascii` (ripple effect), shader objects with pointer interaction |
+| `Mouse` (`world/utils/Mouse.js`) | `'click'`, `'move'` — each with `[position, event]` | `createAsciiGrid` (ripple effect), shader objects with pointer interaction |
 | `Resources` (`world/utils/Resources.js`) | `'ready'` — once every manifest source has resolved | `World` constructors that need loaded assets before building scene content |
 | `world/shaderTestWorld/World.js` | `'loadstart'`, `'loadcomplete'` — each with `[{ shaderKey }]`, fired during `loadPractice(key)` | shader-switch UI (loading state while swapping demos) |
 
