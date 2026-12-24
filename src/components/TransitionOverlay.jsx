@@ -29,11 +29,12 @@ export default function TransitionOverlay() {
       return;
     }
 
-    const uniform = worldRef.current.material.uniforms.uProgress;
-    const tween = gsap.to(uniform, {
+    const experience = worldRef.current;
+    const tween = gsap.to(experience.material.uniforms.uProgress, {
       value: 1,
       duration: 0.45,
       ease: "power2.inOut",
+      onUpdate: () => experience.render(),
       onComplete: () => {
         navigate(targetPath);
         setPhase("finished");
@@ -50,11 +51,12 @@ export default function TransitionOverlay() {
       return;
     }
 
-    const uniform = worldRef.current.material.uniforms.uProgress;
-    const tween = gsap.to(uniform, {
+    const experience = worldRef.current;
+    const tween = gsap.to(experience.material.uniforms.uProgress, {
       value: 0,
       duration: 0.45,
       ease: "power2.inOut",
+      onUpdate: () => experience.render(),
       onComplete: reset,
     });
     return () => tween.kill();
