@@ -4,12 +4,19 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BaseExperience } from './BaseExperience';
+import { TextureLoader } from 'three';
 import { Resources } from './utils/Resources';
 
-const sources = [{ name: 'model', type: 'stubbed', path: '/model.glb' }];
+const sources = [{ name: 'model', type: 'texture', path: '/model.png' }];
 
 const createExperience = (rendererReady, options) => {
   const buildContent = vi.fn();
+  let loadTexture;
+  vi.spyOn(TextureLoader.prototype, 'loadAsync').mockReturnValue(
+    new Promise((resolve) => {
+      loadTexture = resolve;
+    }),
+  );
 
   class StubExperience extends BaseExperience {
     createResources() {
@@ -36,7 +43,10 @@ const createExperience = (rendererReady, options) => {
   }
 
   const experience = new StubExperience(document.createElement('canvas'), options);
-  const finishLoading = () => experience.resources.sourceLoaded(sources[0], {});
+  const finishLoading = async () => {
+    loadTexture({ dispose() {} });
+    await new Promise((resolve) => { setTimeout(resolve); });
+  };
 
   return { experience, buildContent, finishLoading };
 };
@@ -63,7 +73,7 @@ describe('BaseExperience start-up', () => {
       createExperience(rendererReady);
     running = experience;
 
-    finishLoading();
+    await finishLoading();
     expect(buildContent).not.toHaveBeenCalled();
 
     initRenderer();
@@ -80,16 +90,16 @@ describe('BaseExperience start-up', () => {
     await rendererReady;
     expect(buildContent).not.toHaveBeenCalled();
 
-    finishLoading();
+    await finishLoading();
     expect(buildContent).toHaveBeenCalledTimes(1);
   });
 
-  it('builds the content on a synchronous renderer', () => {
+  it('builds the content on a synchronous renderer', async () => {
     const { experience, buildContent, finishLoading } =
       createExperience(undefined);
     running = experience;
 
-    finishLoading();
+    await finishLoading();
     expect(buildContent).toHaveBeenCalledTimes(1);
   });
 
@@ -98,7 +108,7 @@ describe('BaseExperience start-up', () => {
       createExperience(rendererReady);
 
     experience.destroy();
-    finishLoading();
+    await finishLoading();
     initRenderer();
     await rendererReady;
 

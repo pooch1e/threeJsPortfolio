@@ -1,30 +1,46 @@
 /**
- * Resources — loads the asset list it is given (GLTF, textures, HDR, cube
- * and texture arrays), exposing them on `items` and emitting 'ready' once
- * every source has resolved. Failed loads resolve as null so one bad asset
- * cannot stall the scene. A 'ready' listener added after loading has finished
- * runs at once: WebGPU scenes build their world only after the renderer has
- * initialised, by which time a warm cache may already have loaded everything.
+ * Resources — loads the assets it is given and exposes them on `items` by name,
+ * emitting 'ready' once every one has settled. load() can fetch more later, for
+ * scenes that swap content at runtime.
+ *
+ * A failed asset becomes null and is listed in `failed`, so one bad file cannot
+ * stall the scene. If a 'ready' listener then throws, `onError` receives it.
+ *
+ * A 'ready' listener added after loading has finished runs at once: WebGPU scenes
+ * build their world only after the renderer has initialised, by which time a warm
+ * cache may already have loaded everything.
+ *
+ * Resources owns what it loads: destroy() frees it, including anything that
+ * arrives afterwards.
  */
 import EventEmitter from './EventEmitter.js';
 import { TextureLoader, CubeTextureLoader } from 'three';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+import { disposeScene } from './disposeScene.js';
+
+const disposeItem = (item) => {
+  if (Array.isArray(item)) item.forEach(disposeItem);
+  else if (item?.scene) disposeScene(item.scene);
+  else item?.dispose?.();
+};
+
 export class Resources extends EventEmitter {
   constructor(sources) {
     super();
 
-    this.sources = sources;
-
     this.items = {};
-    this.toLoad = this.sources.length;
-    this.loaded = 0;
+    this.failed = [];
+    this.requests = new Map();
     this.isReady = false;
+    this.destroyed = false;
+    this.onError = (error) => console.error(error);
 
     this.setLoaders();
-
-    this.startLoading();
+    this.load(sources)
+      .then(() => this.markReady())
+      .catch((error) => this.onError(error));
   }
 
   on(names, callback) {
@@ -39,104 +55,70 @@ export class Resources extends EventEmitter {
   }
 
   setLoaders() {
-    this.loaders = {};
+    const textures = new TextureLoader();
+    const cubes = new CubeTextureLoader();
+    const hdrs = new HDRLoader();
+    const models = new GLTFLoader();
+    this.dracoLoader = new DRACOLoader().setDecoderPath('/static/draco/');
+    models.setDRACOLoader(this.dracoLoader);
 
-    this.loaders.gltfLoader = new GLTFLoader();
-    this.loaders.textureLoader = new TextureLoader();
-    this.loaders.hdrLoader = new HDRLoader();
-    this.loaders.cubeTextureLoader = new CubeTextureLoader();
-    this.loaders.dracoLoader = new DRACOLoader();
-    this.loaders.dracoLoader.setDecoderPath('/static/draco/');
-    this.loaders.gltfLoader.setDRACOLoader(this.loaders.dracoLoader);
+    this.loadByType = {
+      gltfModel: ({ path }) => models.loadAsync(path),
+      texture: ({ path }) => textures.loadAsync(path),
+      hdrTexture: ({ path }) => hdrs.loadAsync(path),
+      cubeTexture: ({ path }) => cubes.loadAsync(path),
+      textureArray: ({ name, path }) =>
+        Promise.all(
+          path.map((url, index) =>
+            this.settle(`${name}[${index}]`, textures.loadAsync(url)),
+          ),
+        ),
+    };
   }
 
-  startLoading() {
-    for (const source of this.sources) {
-      if (source.type === 'gltfModel') {
-        this.loaders.gltfLoader.load(
-          source.path,
-          (file) => {
-            this.sourceLoaded(source, file);
-          },
-          undefined,
-          (error) => {
-            console.error(`Error loading ${source.name}:`, error);
-            this.sourceLoaded(source, null);
-          }
-        );
-      } else if (source.type === 'texture') {
-        this.loaders.textureLoader.load(
-          source.path,
-          (file) => {
-            this.sourceLoaded(source, file);
-          },
-          undefined,
-          (error) => {
-            console.error(`Error loading ${source.name}:`, error);
-            this.sourceLoaded(source, null);
-          }
-        );
-      } else if (source.type === 'hdrTexture') {
-        this.loaders.hdrLoader.load(
-          source.path,
-          (file) => {
-            this.sourceLoaded(source, file);
-          },
-          undefined,
-          (error) => {
-            console.error(`Error loading ${source.name}:`, error);
-            this.sourceLoaded(source, null);
-          }
-        );
-      } else if (source.type === 'cubeTexture') {
-        this.loaders.cubeTextureLoader.load(
-          source.path,
-          (file) => {
-            this.sourceLoaded(source, file);
-          },
-          undefined,
-          (error) => {
-            console.error(`Error loading ${source.name}:`, error);
-            this.sourceLoaded(source, null);
-          }
-        );
-      } else if (source.type === 'textureArray') {
-        const textures = [];
-        let loadedCount = 0;
-        const totalTextures = source.path.length;
+  /* Resolves once every source has settled. A source already requested is not fetched again. */
+  load(sources) {
+    const unknown = sources.find(({ type }) => !this.loadByType[type]);
+    if (unknown) {
+      throw new Error(`Unknown source type "${unknown.type}" for "${unknown.name}"`);
+    }
 
-        source.path.forEach((path, index) => {
-          this.loaders.textureLoader.load(
-            path,
-            (texture) => {
-              textures[index] = texture;
-              loadedCount++;
-              if (loadedCount === totalTextures) {
-                this.sourceLoaded(source, textures);
-              }
-            },
-            undefined,
-            (error) => {
-              console.error(`Error loading ${source.name}[${index}]:`, error);
-              textures[index] = null;
-              loadedCount++;
-              if (loadedCount === totalTextures) {
-                this.sourceLoaded(source, textures);
-              }
-            }
-          );
-        });
-      }
+    return Promise.all(
+      sources.map((source) => {
+        const { name, type } = source;
+        if (!this.requests.has(name)) {
+          const request = this.settle(name, this.loadByType[type](source));
+          this.requests.set(name, request.then((item) => this.store(name, item)));
+        }
+        return this.requests.get(name);
+      }),
+    );
+  }
+
+  async settle(label, loading) {
+    try {
+      return await loading;
+    } catch (error) {
+      console.error(`Error loading ${label}:`, error);
+      this.failed.push(label);
+      return null;
     }
   }
 
-  sourceLoaded(source, file) {
-    this.items[source.name] = file;
-    this.loaded++;
+  store(name, item) {
+    if (this.destroyed) disposeItem(item);
+    else this.items[name] = item;
+  }
 
-    if (this.loaded === this.toLoad) {
-      this.isReady = true;
-      this.trigger('ready');
-    }
+  markReady() {
+    if (this.destroyed) return;
+    this.isReady = true;
+    this.trigger('ready');
+  }
+
+  destroy() {
+    this.destroyed = true;
+    Object.values(this.items).forEach(disposeItem);
+    this.dracoLoader.dispose();
   }
 }

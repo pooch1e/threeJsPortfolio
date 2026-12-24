@@ -1,3 +1,7 @@
+/**
+ * sources — manifest of every asset a scene can load. Scenes choose theirs by name
+ * with pickSources() instead of loading the whole list.
+ */
 export const sources = [
   {
     name: "environmentMapTexture",
@@ -25,11 +29,6 @@ export const sources = [
     name: "spruitSunset",
     type: "hdrTexture",
     path: "/static/textures/spruitSunset/spruit_sunrise.hdr",
-  },
-  {
-    name: "portalMap",
-    type: "texture",
-    path: "/static/models/portal/bakedRender.jpg",
   },
   {
     name: "fireworksTextures",
@@ -70,14 +69,6 @@ export const sources = [
       "/static/textures/flowerPng/C4PP_Round_LightGreen.png",
       "/static/textures/flowerPng/C4PP_Terrain_DarkGreen.png",
       "/static/textures/flowerPng/C4PP_Triangle_Blue.png",
-    ],
-  },
-  {
-    name: "lensesTextures",
-    type: "textureArray",
-    path: [
-      "/static/textures/lenses/lensflare0.png",
-      "/static/textures/lenses/lensflare1.png",
     ],
   },
   {
@@ -124,11 +115,6 @@ export const sources = [
     name: "cubeBaseTest",
     type: "gltfModel",
     path: "/static/models/proceduralTerrain/cubeBaseTest.glb",
-  },
-  {
-    name: "cubeBaseTest2",
-    type: "gltfModel",
-    path: "/static/models/proceduralTerrain/cubeBaseTest2.glb",
   },
   {
     name: "cubeBaseTest3",
