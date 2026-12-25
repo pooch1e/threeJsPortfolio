@@ -36,11 +36,12 @@ export const createSineWave = ({ scene, params, inspector }) => {
   material.opacityNode = checker(uv().mul(4));
   material.positionNode = vec3(x, y, 0);
 
-  //debug
-  const gui = inspector.createParameters("Points Uniforms");
-  gui.add(amplitudeUniform, "value", 1, 3, 0.2).name("amplitude");
-  gui.add(frequencyUniform, "value", 1, 5, 0.2).name("frequency");
-  gui.add(speedUniform, "value", 1, 5, 0.1).name("speed");
+  if (inspector) {
+    const gui = inspector.createParameters("Points Uniforms");
+    gui.add(amplitudeUniform, "value", 1, 3, 0.2).name("amplitude");
+    gui.add(frequencyUniform, "value", 1, 5, 0.2).name("frequency");
+    gui.add(speedUniform, "value", 1, 5, 0.1).name("speed");
+  }
 
   // WebGpu only honours sprites if you want points with sizes, points only renders pixel with size of 1 (tiny)
   const points = new Sprite(material);

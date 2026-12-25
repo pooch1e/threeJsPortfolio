@@ -19,7 +19,6 @@ import {
   LinearSRGBColorSpace,
   NoToneMapping,
 } from 'three/webgpu';
-import { Inspector } from 'three/addons/inspector/Inspector.js'
 
 export class TslRenderer {
   constructor({
@@ -52,12 +51,17 @@ export class TslRenderer {
   }
 
   async setupAndInit(inspector) {
-    if (inspector) {
-
-      this.renderer.inspector = new Inspector();
-    }
+    if (inspector) await this.attachInspector();
     if (this.directOutput) await this.initDirectOutput();
     else await this.renderer.init();
+  }
+
+  async attachInspector() {
+    const { Inspector } = await import('three/addons/inspector/Inspector.js');
+    if (this.disposed) return;
+
+    this.inspector = new Inspector();
+    this.renderer.inspector = this.inspector;
   }
 
   async initDirectOutput() {
@@ -87,6 +91,7 @@ export class TslRenderer {
   }
 
   dispose() {
+    this.disposed = true;
     this.detachInspector();
     this.pipeline?.dispose();
 
@@ -97,8 +102,8 @@ export class TslRenderer {
   }
 
   detachInspector() {
-    const inspector = this.renderer.inspector;
-    if (!(inspector instanceof Inspector)) return;
+    const { inspector } = this;
+    if (!inspector) return;
 
     // Inspectors chain console hooks, so this one must be unhooked before the next renderer installs its own, i.e. synchronously, not after `ready`.
     this.renderer.inspector = new InspectorBase();
