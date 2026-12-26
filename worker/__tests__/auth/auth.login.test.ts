@@ -121,10 +121,10 @@ describe("POST /api/login", () => {
       expect(cookie).not.toMatch(/;\s*Secure/i);
     });
 
-    it("uses SameSite=None and Secure in production", async () => {
+    it("uses SameSite=Lax and Secure in production", async () => {
       const cookie = sessionCookie(await postLogin(credentials, { ...env, APP_ENV: "production" }));
 
-      expect(cookie).toMatch(/;\s*SameSite=None/i);
+      expect(cookie).toMatch(/;\s*SameSite=Lax/i);
       expect(cookie).toMatch(/;\s*Secure/i);
     });
   });

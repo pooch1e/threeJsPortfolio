@@ -27,8 +27,12 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            worker/package-lock.json
       - run: npm ci
+      # Lint reads the types of the Worker's packages
+      - run: npm --prefix worker ci
       - run: npm run lint
       - run: npm run test:run
         if: ${{ !cancelled() }}

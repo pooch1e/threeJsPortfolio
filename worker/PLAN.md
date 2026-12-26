@@ -7,7 +7,7 @@ Port the Go REST API (`server/`) to Hono on Cloudflare Workers. Exercise: the fi
 - **Structure:** feature folders. Each feature has `*.routes.ts` (the "controller", handlers inline so Hono infers path params), `*.queries.ts` (the "model", plain functions taking the D1 database `db`), `*.schemas.ts` (zod).
 - **No repository interface, no controller functions.** Hono loses path-param types when handlers are extracted from the route. Testability comes from queries taking `db` as an argument.
 - **DB:** Cloudflare D1 (SQLite), bound as `DB` and read from `c.env.DB`. No driver, pool or per-request client. Schema lives in `migrations/` and is applied with `wrangler d1 migrations`. Moved off Postgres/Supabase + Hyperdrive so the whole API runs on Cloudflare.
-- **Auth:** same contract as Go — HS256 JWT, 1hr, HttpOnly cookie named `session`, `SameSite=None; Secure` in production.
+- **Auth:** same contract as Go — HS256 JWT, 1hr, HttpOnly cookie named `session`, `SameSite=Lax`, plus `Secure` in production.
 - **Errors:** always JSON `{ "error": "..." }`. Use `app.onError` plus `HTTPException`.
 - **Validation:** `zod` + `@hono/zod-validator`.
 
@@ -82,7 +82,7 @@ Test: signup returns 201 the first time and 409 the second.
 
 ### Phase 3 — Login
 
-`loginSchema`, `auth.queries.ts#findUserByEmail`, `POST /login`: compare password, `signSession`, set the `session` cookie (HttpOnly; `SameSite=None; Secure` when `APP_ENV=production`). Return the same error for unknown email and wrong password.
+`loginSchema`, `auth.queries.ts#findUserByEmail`, `POST /login`: compare password, `signSession`, set the `session` cookie (HttpOnly; `SameSite=Lax`, plus `Secure` when `APP_ENV=production`). Return the same error for unknown email and wrong password.
 
 Test: response carries a `Set-Cookie: session=...` header.
 
