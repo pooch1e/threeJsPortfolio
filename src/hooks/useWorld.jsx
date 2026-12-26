@@ -1,3 +1,10 @@
+/**
+ * useWorld — runs one Experience class on a canvas and destroys it on unmount.
+ *
+ * `options` are read only when the scene is built. A new object on every render
+ * would otherwise rebuild it each time, so list any option that should rebuild
+ * the scene in `dependencies`.
+ */
 import { useRef, useEffect } from 'react';
 
 export function useWorld(worldClass, options = {}, dependencies = []) {

@@ -21,7 +21,7 @@ export default function SignUpPage() {
     handleSubmit,
     register,
     watch,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm();
 
   const [serverError, setServerError] = useState(null);
@@ -106,9 +106,10 @@ export default function SignUpPage() {
           </div>
           <button
             type="submit"
-            className="mt-2 bg-[var(--text-primary)] text-[var(--text-color-dark)] rounded-md py-3 font-offbit uppercase tracking-widest hover:bg-[var(--text-secondary)] transition-colors"
+            disabled={isSubmitting}
+            className="mt-2 disabled:opacity-50 bg-[var(--text-primary)] text-[var(--text-color-dark)] rounded-md py-3 font-offbit uppercase tracking-widest hover:bg-[var(--text-secondary)] transition-colors"
           >
-            Sign Up
+            {isSubmitting ? "Signing up…" : "Sign Up"}
           </button>
           <ErrorMessage error={serverError} type="api" />
         </form>

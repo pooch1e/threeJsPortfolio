@@ -132,14 +132,10 @@ export class BaseExperience {
   }
 
   update() {
-    this.stats?.begin();
     this.camera.update();
-    this.renderer.update();
     this.audio?.update(this.time);
-    if (this.world) {
-      this.world.update(this.time);
-    }
-    this.stats?.end();
+    this.world?.update(this.time);
+    this.renderer.update();
   }
 
   destroy() {

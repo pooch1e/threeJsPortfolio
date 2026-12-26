@@ -1,41 +1,35 @@
 /**
- * user store — Zustand store for the logged-in user's session state
- * (username, admin flag, auth/loading status), persisted to localStorage.
+ * user store — Zustand store for the logged-in user's session state (username,
+ * admin flag, auth/loading status). Kept in memory only: /api/me fills it on
+ * every load, so a saved copy could only be out of date.
  */
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
 
-export const userLoginStore = create(
-  persist(
-    (set) => ({
-      userId: "",
-      username: "",
-      isAuthenticated: false,
-      isLoading: true,
-      isAdmin: false,
+// Earlier versions saved the username here
+localStorage.removeItem("user-storage");
 
-      setUsername: (username) => set({
-        username,
-        isAuthenticated: !!username
-      }),
+export const userLoginStore = create((set) => ({
+  userId: "",
+  username: "",
+  isAuthenticated: false,
+  isLoading: true,
+  isAdmin: false,
 
-      setUserId: (userId) => set({ userId: userId || "" }),
+  setUsername: (username) => set({
+    username,
+    isAuthenticated: !!username
+  }),
 
-      setIsAdmin: (isAdmin) => set({ isAdmin: !!isAdmin }),
+  setUserId: (userId) => set({ userId: userId || "" }),
 
-      setLoaded: () => set({ isLoading: false }),
+  setIsAdmin: (isAdmin) => set({ isAdmin: !!isAdmin }),
 
-      logout: () => set({
-        userId: "",
-        username: "",
-        isAuthenticated: false,
-        isAdmin: false,
-      }),
-    }),
-    {
-      name: "user-storage",
-      partialize: (state) => ({ username: state.username }),
-    }
-  )
-);
+  setLoaded: () => set({ isLoading: false }),
 
+  logout: () => set({
+    userId: "",
+    username: "",
+    isAuthenticated: false,
+    isAdmin: false,
+  }),
+}));

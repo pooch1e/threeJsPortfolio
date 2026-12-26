@@ -85,6 +85,11 @@ describe('userLoginStore', () => {
     expect(userLoginStore.getState().userId).toBe('');
   });
 
+  it('does not save the username in the browser', () => {
+    userLoginStore.getState().setUsername('alice');
+    expect(JSON.stringify(localStorage)).not.toContain('alice');
+  });
+
   it('logout resets userId', () => {
     userLoginStore.getState().setUserId('user-123');
     userLoginStore.getState().logout();
