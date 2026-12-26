@@ -3,7 +3,6 @@
  * setPasswordHash against the test database.
  */
 import { describe, it, expect, beforeEach } from "vitest";
-import { env } from "cloudflare:workers";
 import { createUser } from "../../features/auth/auth.queries";
 import {
   countUsers,

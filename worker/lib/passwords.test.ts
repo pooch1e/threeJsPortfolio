@@ -1,3 +1,6 @@
+/**
+ * Tests for the password helpers: hashing, and the error raised when it fails.
+ */
 import {describe, it, expect} from 'vitest'
 
 import { hashPassword, HashFailedError } from './password'
