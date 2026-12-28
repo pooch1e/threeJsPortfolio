@@ -3,76 +3,24 @@
 Every scene follows the same four-tier chain from React down to individual meshes:
 
 ```
-Page component → useWorld hook → *Experience class → World class → leaf object classes
+ExperienceView → useWorld hook → *Experience class → World class → leaf object classes
 ```
 
-This doc traces one concrete example — `rectPerception` (route `/rects`) — file by file.
+This doc traces one concrete example — `rectPerception` (`/experience/rects`) — file by file. Read the files themselves for the code; this explains why each layer exists.
 
-## 1. Page component (`src/pages/RectPage.jsx`)
+## 1. Page (`src/pages/ExperienceView.jsx`)
 
-```jsx
-import { useWorld } from "../hooks/useWorld";
-import { RectExperience } from "../../world/rectPerception/RectExperience";
-
-export default function PortalPage() {
-  const [searchParams] = useSearchParams();
-  const debugMode = searchParams.get("debug") === "true";
-  const { canvasRef } = useWorld(RectExperience, { debug: debugMode }, []);
-  return (
-    <div className="w-full h-screen">
-      <canvas ref={canvasRef} className="w-full h-full"></canvas>
-    </div>
-  );
-}
-```
-
-Reads `?debug=true` from the URL, calls `useWorld` with the Experience **class** (not an instance) plus an options object, and renders a bare `<canvas>` wired to `canvasRef`.
+One page serves every scene. It finds the slug in `src/config/experienceConfig.js`, imports that scene's Experience class on demand, and hands it to `ExperienceCanvas`, which renders the `<canvas>` and reads `?debug=true` from the URL. A scene that fails to load or start is rethrown while rendering, so the error boundary in `App.jsx` can show it.
 
 ## 2. `useWorld` hook (`src/hooks/useWorld.jsx`)
 
-```jsx
-export function useWorld(worldClass, options = {}, dependencies = []) {
-  const canvasRef = useRef(null);
-  const worldRef = useRef(null);
-  useEffect(() => {
-    if (canvasRef.current && worldClass) {
-      worldRef.current = new worldClass(canvasRef.current, options);
-    }
-    return () => {
-      if (worldRef.current) {
-        worldRef.current.destroy();
-        worldRef.current = null;
-      }
-    };
-  }, [worldClass, ...dependencies]);
-  return { canvasRef, worldRef };
-}
-```
-
-Bridges React's lifecycle to the imperative Experience class: instantiates `new worldClass(canvasElement, options)` once the canvas ref mounts, and calls `.destroy()` on unmount or when `dependencies` change. Every scene page uses this same hook — despite the name, it's generic across all Experience classes, not specific to one "world."
+Bridges React's lifecycle to the imperative Experience class: it creates `new WorldClass(canvas, options)` once the canvas mounts, and calls `destroy()` on unmount or when `dependencies` change. `options` are read only when the scene is built. Despite the name, it works with any Experience class.
 
 ## 3. Experience class (`world/rectPerception/RectExperience.js`)
 
-```js
-constructor(canvas, options = {}) {
-  this.canvas = canvas;
-  this.debug = new Debug(options.debug);
-  this.sizes = new Sizes();
-  this.time = new Time();
-  this.scene = new Scene();
-  this.resources = new EventEmitter(); // stub — this scene loads no assets
+Extends `BaseExperience`, whose constructor creates the core utilities, camera, renderer and render loop. A scene overrides hooks instead of the constructor: `createWorld()` is required, and `createResources()`, `cameraOptions()`, `audioOptions()`, `setupCamera()` and `setupUtils()` are optional. [architecture.md](../architecture.md) has the full table.
 
-  this.camera = new Camera({ canvas: this.canvas, sizes: this.sizes, controls: true });
-  this.renderer = new Renderer({ canvas: this.canvas, sizes: this.sizes, scene: this.scene, camera: this.camera });
-
-  this.world = new World(this); // World receives the whole Experience as `this`
-
-  this.sizes.on("resize", () => this.resize());
-  this.time.on("tick", () => this.update());
-}
-```
-
-This is the orchestrator: it instantiates every core util ([Debug](debug.md), `Sizes`, `Time`) and shared object (`Camera`, `Renderer` — both in `world/objects/`), then hands itself (`this`) to `World`. `resize()` delegates to `camera.resize()` + `renderer.resize()`. `update()` drives `camera.update()`, `renderer.update()`, and `world.update(this.time)` every tick. `destroy()` unregisters listeners, delegates to `world.destroy()`, walks the scene disposing geometries/materials, and disposes `OrbitControls` + the `WebGLRenderer`.
+Each frame updates the camera, audio and world, then renders. `destroy()` removes listeners, destroys the world, then frees the scene, controls and renderer.
 
 ## 4. World class (`world/rectPerception/World.js`)
 
@@ -99,6 +47,6 @@ The bottom of the chain — takes config (`{ world, xOffset, xWidth, ... }`), pu
 
 ## Variant: scenes with real asset loading
 
-`portalWorld` and `animalWorld` follow the identical chain but swap the `resources` stub for a real [`Resources`](resources.md) instance and defer scene construction until its `'ready'` event fires. See `world/portalWorld/{PortalExperience,World}.js` and its `actors/` or `world/animalWorld/{ModelExperience,World,Fox,Rat,Floor,Environment}.js` for that variant end to end.
+`portalWorld` and `animalWorld` follow the identical chain but swap the `resources` stub for a real [`Resources`](resources.md) instance and defer scene construction until its `'ready'` event fires. See `world/portalWorld/` or `world/animalWorld/` for that variant end to end.
 
 See [scenes.md](scenes.md) for the full list of scenes and how each one varies on this pattern, and [index.md](index.md) for the top-level overview.

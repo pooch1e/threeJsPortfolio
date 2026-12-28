@@ -67,9 +67,9 @@ Full details: [docs/architecture.md](docs/architecture.md)
 
 1. Create `world/<name>World/` with an Experience that extends a base class and implements `createWorld()`.
 2. Register it in `src/config/experienceConfig.js` with a dynamic `import()`, never a static one.
-3. In `createResources()`, load only the sources the scene uses. Filter `sources`; do not pass the whole list.
-4. Handle resources that are already loaded: check `resources.isReady` before listening for `ready`. `TslBaseExperience` builds the world after an async renderer start, so the event may have already fired.
-5. Give everything you create an owner whose `destroy()` releases it: geometries, materials, textures in uniforms, render targets, debug folders and listeners. Namespace listeners (`resize.<name>`) and remove them by that name; `off()` ignores a callback argument.
+3. In `createResources()`, load only the assets the scene uses: `new Resources(pickSources("name", ...))`.
+4. Build content that needs assets in `resources.on('ready', ...)`. It runs at once if they have already loaded.
+5. Give everything you create an owner whose `destroy()` releases it: geometries, materials, textures in uniforms, render targets, debug folders and listeners. Namespace listeners (`resize.<name>`) and remove them by that name, or keep the function `on()` returns.
 6. Put maths in pure helpers with tests. Check the visuals in a browser: enter, leave, re-enter and resize.
 
 ---

@@ -181,7 +181,7 @@ npm run lint
 
 ## Tech stack
 
-**Frontend:** React 19, React Router 7, Vite 7, Tailwind CSS 3.4, Three.js 0.180, GSAP, Zustand, GLSL (via `vite-plugin-glsl`) — no TypeScript, pure JSX.
+**Frontend:** React 19, React Router 7, Vite 7, Tailwind CSS 3.4, Three.js 0.187, GSAP, Zustand, GLSL (via `vite-plugin-glsl`) — no TypeScript, pure JSX.
 
 **Backend:** Hono 4, Cloudflare Workers, D1 (SQLite), zod, `bcryptjs`, Vitest + `@cloudflare/vitest-plugin`, TypeScript.
 

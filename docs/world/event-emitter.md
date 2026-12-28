@@ -8,7 +8,7 @@ A small pub/sub base class that nearly every "driver" class in `world/` extends.
 - `off(names, callback?)` — removes matching listeners: `'move'` from every namespace, `'move.ascii'` from one, `'.ascii'` the whole namespace. A callback narrows it to that function.
 - `trigger(name, args)` — calls every match with `args` (an array), listeners without a namespace first. Returns the last one's return value, or `undefined` when nothing listens.
 
-`EventEmitter` has no events of its own — it's a pure mechanism. `Time`, `Sizes`, `Mouse`, `Resources`, and one scene's `World` (see below) each subclass it to define their own domain events.
+`EventEmitter` has no events of its own — it's a pure mechanism. `Time`, `Sizes`, `Mouse`, `Resources` each subclass it to define their own domain events.
 
 ## Classes that `extends EventEmitter`
 
@@ -18,7 +18,6 @@ A small pub/sub base class that nearly every "driver" class in `world/` extends.
 | `Sizes` (`world/utils/Sizes.js`) | `'resize'` — on construction, and on `window`'s `resize` | every `*Experience.resize()` |
 | `Mouse` (`world/utils/Mouse.js`) | `'click'`, `'move'` — each with `[position, event]` | `createAsciiGrid` (ripple effect), shader objects with pointer interaction |
 | `Resources` (`world/utils/Resources.js`) | `'ready'` — once every manifest source has resolved | `World` constructors that need loaded assets before building scene content |
-| `world/shaderTestWorld/World.js` | `'loadstart'`, `'loadcomplete'` — each with `[{ shaderKey }]`, fired during `loadPractice(key)` | shader-switch UI (loading state while swapping demos) |
 
 ## The render loop, end to end
 

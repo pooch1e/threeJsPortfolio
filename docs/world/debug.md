@@ -20,19 +20,7 @@ There is no folder/preset abstraction on top of `lil-gui` — every consumer cal
 
 ## How a scene turns debug on
 
-Every `*Experience` class does:
-
-```js
-this.debug = new Debug(options.debug);
-```
-
-`options.debug` is threaded down from the page component, typically read from a query param:
-
-```js
-// src/pages/RectPage.jsx
-const debugMode = searchParams.get("debug") === "true";
-const { canvasRef } = useWorld(RectExperience, { debug: debugMode }, []);
-```
+`BaseExperience` creates `this.debug` from `options.debug`, which `ExperienceCanvas` reads from the URL. The shader page has it on by default.
 
 So visiting a scene route with `?debug=true` turns the panel on for that page load.
 

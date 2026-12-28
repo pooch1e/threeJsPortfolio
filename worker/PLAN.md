@@ -23,7 +23,6 @@ worker/
     auth.ts                 requireAuth — verify JWT cookie, set userId
     admin.ts                requireAdmin — load user, check role
   lib/
-    jwt.ts                  sign/verify session token
     password.ts             hash/compare
     db.ts                   SQL_NOW, unique-violation detection
   features/
@@ -71,7 +70,7 @@ Test: `npm run dev`, `curl localhost:8787/health`. Optionally add a throwaway ro
 ### Phase 1 — Shared helpers
 
 - `lib/password.ts` — `hashPassword`, `comparePassword`. Use `bcryptjs` so existing Go bcrypt hashes verify unchanged.
-- `lib/jwt.ts` — `signSession`, `verifySession`; HS256, 1hr expiry, via `hono/jwt`.
+- JWTs use `hono/jwt` directly: `auth.routes.ts` signs them (HS256, 1hr expiry) and `middleware/auth.ts` verifies them. Sessions are stateless, so a token stays valid for up to an hour after a password reset. That is accepted at this size; ending sessions early would need a lookup on every request.
 - `worker/.dev.vars` (gitignored) — `JWT_SECRET`, `FRONTEND_URL=http://localhost:5173`, `APP_ENV=development`.
 
 ### Phase 2 — Signup
