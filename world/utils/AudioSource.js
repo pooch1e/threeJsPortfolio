@@ -23,7 +23,15 @@ import {
 
 const TRIGGER_COLOURS = ["#ff4b4b", "#3ddc84", "#4b9bff", "#ffd23d"];
 
-const GESTURE_EVENTS = ["pointerdown", "keydown", "touchend"];
+// a touch pointerdown does not count as user activation, so touch screens need
+// the events that fire when the finger lifts
+const GESTURE_EVENTS = [
+  "pointerdown",
+  "pointerup",
+  "click",
+  "keydown",
+  "touchend",
+];
 
 export class AudioSource extends EventEmitter {
   constructor({
@@ -100,7 +108,11 @@ export class AudioSource extends EventEmitter {
       },
     );
 
-    if (autoplay) this.listenForGesture();
+    if (autoplay) {
+      this.listenForGesture();
+      this.stateHandler = () => this.handleStateChange();
+      this.listener.context.addEventListener("statechange", this.stateHandler);
+    }
 
     this.setDebug();
   }
@@ -119,6 +131,7 @@ export class AudioSource extends EventEmitter {
   // and requiring a canvas hit leaves the track locked for anyone who just
   // watches the scene
   listenForGesture() {
+    if (this.gestureHandler) return;
     this.gestureHandler = () => this.requestPlay();
     GESTURE_EVENTS.forEach((event) =>
       window.addEventListener(event, this.gestureHandler),
@@ -137,13 +150,38 @@ export class AudioSource extends EventEmitter {
     this.play().catch(() => {});
   }
 
+  // iOS interrupts the context on a lock, call or app switch, and only a fresh
+  // gesture is sure to bring it back
+  handleStateChange() {
+    if (this.listener.context.state === "running") this.requestPlay();
+    else this.listenForGesture();
+  }
+
+  // iOS mutes Web Audio with the ring/silent switch unless the page asks for a
+  // playback session. Safari only: other browsers have no navigator.audioSession
+  claimPlaybackSession() {
+    const session = navigator.audioSession;
+    if (!session) return;
+
+    this.previousSessionType ??= session.type;
+    session.type = "playback";
+  }
+
+  releasePlaybackSession() {
+    if (this.previousSessionType === undefined) return;
+
+    navigator.audioSession.type = this.previousSessionType;
+  }
+
   async play() {
     const { context } = this.listener;
-    if (context.state === "suspended") await context.resume();
+    this.claimPlaybackSession();
+    // not just "suspended": iOS also reports "interrupted"
+    if (context.state !== "running") await context.resume();
     if (this.destroyed || context.state !== "running") return;
-    if (!this.sound.buffer || this.sound.isPlaying) return;
+    if (!this.sound.buffer) return;
 
-    this.sound.play();
+    if (!this.sound.isPlaying) this.sound.play();
     this.stopListeningForGesture();
   }
 
@@ -288,6 +326,8 @@ export class AudioSource extends EventEmitter {
   destroy() {
     this.destroyed = true;
     this.stopListeningForGesture();
+    this.listener.context.removeEventListener("statechange", this.stateHandler);
+    this.releasePlaybackSession();
 
     this.spectrumDebug?.destroy();
     this.debugFolder?.destroy();
