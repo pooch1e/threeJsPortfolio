@@ -32,8 +32,7 @@ export default function SoundToggle({ audio }) {
           ? "text-[var(--text-alt)] border-accent"
           : "text-[var(--text-primary)] border-transparent")
       }
-      onClick={() => (wanted ? audio.disable() : audio.enable())}
-      aria-pressed={wanted}>
+      onClick={() => (wanted ? audio.disable() : audio.enable())}>
       <StateIcon size={16} aria-hidden="true" />
       <span aria-live="polite">{LABELS[status]}</span>
     </button>

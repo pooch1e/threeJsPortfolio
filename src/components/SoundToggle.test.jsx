@@ -24,7 +24,6 @@ describe("SoundToggle", () => {
     const audio = fakeAudio();
     render(<SoundToggle audio={audio} />);
     const button = screen.getByRole("button", { name: "Sound off" });
-    expect(button.getAttribute("aria-pressed")).toBe("false");
 
     fireEvent.click(button);
     expect(audio.enable).toHaveBeenCalled();
@@ -32,7 +31,6 @@ describe("SoundToggle", () => {
 
     act(() => audio.moveTo("on"));
     expect(button.textContent).toBe("Sound on");
-    expect(button.getAttribute("aria-pressed")).toBe("true");
 
     fireEvent.click(button);
     expect(audio.disable).toHaveBeenCalled();
