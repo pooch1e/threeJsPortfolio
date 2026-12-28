@@ -1,4 +1,4 @@
-import { Vector3, Vector2, Color, Spherical, BufferGeometry, Float32BufferAttribute, ShaderMaterial, AdditiveBlending, Uniform, Points, Group, MathUtils } from 'three';
+import { Vector3, Color, Spherical, BufferGeometry, Float32BufferAttribute, ShaderMaterial, AdditiveBlending, Uniform, Points, Group, MathUtils } from 'three';
 import fireworkVertex from './shaders/fireworks/vertex.glsl';
 import fireworkFragment from './shaders/fireworks/fragment.glsl';
 import gsap from 'gsap';
@@ -10,7 +10,6 @@ export default class Fireworks {
     this.world = world;
     this.scene = this.world.scene;
     this.debug = this.world.experience.debug;
-    this.sizes = this.world.experience.sizes;
     this.resources = this.world.resources;
     this.mouse = this.world.experience.mouse;
     this.sky = new Sky();
@@ -25,7 +24,6 @@ export default class Fireworks {
       count: 100,
       positionVector: new Vector3(),
       size: 0.5,
-      resolution: new Vector2(this.sizes.width, this.sizes.height),
       radius: 1,
       color: new Color('#8affff'),
     };
@@ -108,7 +106,7 @@ export default class Fireworks {
       fragmentShader: fireworkFragment,
       uniforms: {
         uSize: new Uniform(size),
-        uResolution: new Uniform(this.parameters.resolution),
+        uResolution: new Uniform(this.world.viewport),
         uTexture: new Uniform(texture),
         uColor: new Uniform(color),
         uProgress: new Uniform(0),

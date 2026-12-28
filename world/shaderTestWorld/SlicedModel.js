@@ -90,6 +90,7 @@ export default class SlicedModel {
       baseMaterial: MeshDepthMaterial,
       vertexShader: slicedVertexShader,
       fragmentShader: slicedFragmentShader,
+      uniforms: this.uniforms,
 
       depthPacking: RGBADepthPacking,
     });
@@ -98,7 +99,7 @@ export default class SlicedModel {
       if (child.isMesh) {
         if (child.name === 'outerHull') {
           child.material = this.slicedMaterial;
-          child.depthPacking = this.slicedDepthMaterial;
+          child.customDepthMaterial = this.slicedDepthMaterial;
         } else {
           child.material = this.material;
           

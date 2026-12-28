@@ -4,6 +4,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Object3D, Scene } from 'three';
+import EventEmitter from '../utils/EventEmitter';
 import { World } from './World';
 import { shaderPractices } from './shaderConfig';
 
@@ -42,7 +43,8 @@ describe('Shader World', () => {
   beforeEach(async () => {
     log = [];
     downloads = {};
-    experience = { scene: new Scene(), resources: { load: vi.fn().mockResolvedValue() }, fail: vi.fn() };
+    const sizes = Object.assign(new EventEmitter(), { width: 100, height: 50, pixelRatio: 2 });
+    experience = { sizes, scene: new Scene(), resources: { load: vi.fn().mockResolvedValue() }, fail: vi.fn() };
     ['basicShader', 'first', 'second'].forEach((name) => demo(name));
     world = new World(experience);
     downloads.basicShader();
@@ -85,6 +87,15 @@ describe('Shader World', () => {
 
     expect(onScreen()).toEqual([]);
     expect(log).toEqual(['destroy basicShader']);
+  });
+
+  it('keeps the resolution demos share up to date', () => {
+    const { resolution, viewport } = world;
+    Object.assign(experience.sizes, { width: 300, height: 200 });
+    experience.sizes.trigger('resize');
+
+    expect(resolution.toArray()).toEqual([600, 400]);
+    expect(viewport.toArray()).toEqual([300, 200]);
   });
 
   it('downloads only the assets the demo names', () => {

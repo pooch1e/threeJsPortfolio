@@ -24,11 +24,9 @@ export default class PostProcessing {
 
     // Init Composer and Pass
     this.effectComposer = new EffectComposer(this.renderer.renderer);
-    this.effectComposer.setSize(
-      this.renderer.sizes.width,
-      this.renderer.sizes.height,
-    );
-    this.effectComposer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.sizes = this.world.experience.sizes;
+    this.resizeComposer();
+    this.sizes.on('resize.postProcessing', () => this.resizeComposer());
     this.renderPass = new RenderPass(this.world.scene, this.camera);
     this.effectComposer.addPass(this.renderPass);
 
@@ -41,6 +39,11 @@ export default class PostProcessing {
     this.setGlitchPass();
     this.setUnrealBloomPass();
     this.setDebug();
+  }
+
+  resizeComposer() {
+    this.effectComposer.setPixelRatio(this.sizes.pixelRatio);
+    this.effectComposer.setSize(this.sizes.width, this.sizes.height);
   }
 
   setBackground() {
@@ -116,6 +119,8 @@ export default class PostProcessing {
   }
 
   destroy() {
+    this.sizes.off('resize.postProcessing');
+
     // Deactivate post-processing mode
     if (this.renderer) {
       this.renderer.usePostProcessing = false;

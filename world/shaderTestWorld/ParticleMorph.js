@@ -1,4 +1,4 @@
-import { SphereGeometry, ShaderMaterial, AdditiveBlending, Uniform, Vector2, Points, BufferAttribute, BufferGeometry, Color } from 'three';
+import { SphereGeometry, ShaderMaterial, AdditiveBlending, Uniform, Points, BufferAttribute, BufferGeometry, Color } from 'three';
 import morphingVertex from './shaders/morphingParticles/vertex.glsl';
 import morphingFragment from './shaders/morphingParticles/fragment.glsl';
 
@@ -10,7 +10,6 @@ export default class ParticleMorph {
       this.world = world;
       this.scene = world.scene;
       this.resources = this.world.resources;
-      this.sizes = this.world.experience.sizes;
       this.debug = this.world.experience.debug;
 
       // Setup
@@ -50,12 +49,7 @@ export default class ParticleMorph {
       depthWrite: false,
       uniforms: {
         uSize: new Uniform(0.1),
-        uResolution: new Uniform(
-          new Vector2(
-            this.sizes.width * this.sizes.pixelRatio,
-            this.sizes.height * this.sizes.pixelRatio
-          )
-        ),
+        uResolution: new Uniform(this.world.resolution),
       },
     });
     // Points
@@ -139,12 +133,7 @@ export default class ParticleMorph {
       uniforms: {
         uSize: new Uniform(0.1),
         uProgress: new Uniform(0),
-        uResolution: new Uniform(
-          new Vector2(
-            this.sizes.width * this.sizes.pixelRatio,
-            this.sizes.height * this.sizes.pixelRatio
-          )
-        ),
+        uResolution: new Uniform(this.world.resolution),
         uColorA: new Uniform(new Color(this.particles.colorA)),
         uColorB: new Uniform(new Color(this.particles.colorB)),
       },

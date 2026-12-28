@@ -59,14 +59,7 @@ export default class ParticleAnimation {
       vertexShader: particlesVertexShader,
       fragmentShader: particlesFragmentShader,
       uniforms: {
-        uResolution: new Uniform(
-          new Vector2(
-            this.world.experience.sizes.width *
-              this.world.experience.sizes.pixelRatio,
-            this.world.experience.sizes.height *
-              this.world.experience.sizes.pixelRatio
-          )
-        ),
+        uResolution: new Uniform(this.world.resolution),
         uPictureTexture: new Uniform(this.imageTexture),
         uDisplacementTexture: new Uniform(this.canvasTexture),
       },
