@@ -1,7 +1,7 @@
 /**
- * AudioSource — loads a music file into a three Audio, taps it with an
- * analyser, and exposes a smoothed 0–1 `level` for scenes to drive visuals
- * with, plus named triggers that fire when a frequency band crosses a
+ * AudioSource — plays a music file through a three Audio once the visitor turns
+ * sound on, taps it with an analyser, and exposes a smoothed 0–1 `level` for
+ * scenes to drive visuals with, plus named triggers that fire when a frequency band crosses a
  * threshold. Each trigger can carry its own analysis EQ to duck frequencies
  * bleeding into its band, and every one of its numbers is tunable live from the
  * debug panel. Experiences opt in through BaseExperience's audioOptions() hook.
@@ -43,7 +43,6 @@ export class AudioSource extends EventEmitter {
     smoothing = 0.15,
     smoothingTimeConstant = 0.2,
     triggers = {},
-    autoplay = true,
     debug,
   }) {
     super();
@@ -51,6 +50,10 @@ export class AudioSource extends EventEmitter {
     this.level = 0;
     this.bands = null;
     this.destroyed = false;
+    this.path = path;
+    this.wanted = false;
+    this.loading = false;
+    this.failed = false;
     this.debug = debug;
 
     this.listener = new AudioListener();
@@ -89,32 +92,61 @@ export class AudioSource extends EventEmitter {
       this.rebuildTriggerGains(trigger),
     );
 
+    this.stateHandler = () => this.handleStateChange();
+    this.listener.context.addEventListener("statechange", this.stateHandler);
+
+    this.setDebug();
+  }
+
+  // not fetched until asked for: a decoded track costs a phone tens of megabytes
+  load() {
+    if (this.loading || this.sound.buffer) return;
+    this.loading = true;
+
     new AudioLoader().load(
-      path,
+      this.path,
       (buffer) => {
         if (this.destroyed) return;
 
+        this.loading = false;
         this.sound.setBuffer(buffer);
-        this.trigger("ready");
-        if (autoplay) this.requestPlay();
+        this.trigger("change");
+        if (this.wanted) this.requestPlay();
       },
       undefined,
       (error) => {
         if (this.destroyed) return;
-        // nothing subscribes to "error" today, so without this a missing or
-        // unservable track is completely silent — the scene just never reacts
-        console.error(`AudioSource failed to load ${path}`, error);
-        this.trigger("error", [error]);
+
+        console.error(`AudioSource failed to load ${this.path}`, error);
+        this.loading = false;
+        this.disable();
+        this.failed = true;
+        this.trigger("change");
       },
     );
+  }
 
-    if (autoplay) {
-      this.listenForGesture();
-      this.stateHandler = () => this.handleStateChange();
-      this.listener.context.addEventListener("statechange", this.stateHandler);
-    }
+  get status() {
+    if (this.failed) return "error";
+    if (!this.wanted) return "off";
+    return this.sound.buffer ? "on" : "loading";
+  }
 
-    this.setDebug();
+  // call from a click or key handler: the context only resumes inside one
+  enable() {
+    this.wanted = true;
+    this.failed = false;
+    this.load();
+    this.requestPlay();
+    this.trigger("change");
+  }
+
+  disable() {
+    this.wanted = false;
+    this.stopListeningForGesture();
+    if (this.sound.isPlaying) this.sound.pause();
+    this.releasePlaybackSession();
+    this.trigger("change");
   }
 
   rebuildTriggerGains(trigger) {
@@ -126,10 +158,8 @@ export class AudioSource extends EventEmitter {
     );
   }
 
-  // listening on the window rather than the canvas: a visitor who clicks a nav
-  // link or anywhere else on the page has made a gesture the browser accepts,
-  // and requiring a canvas hit leaves the track locked for anyone who just
-  // watches the scene
+  // only armed while recovering from an interruption, so any tap on the page
+  // brings the sound back
   listenForGesture() {
     if (this.gestureHandler) return;
     this.gestureHandler = () => this.requestPlay();
@@ -153,6 +183,7 @@ export class AudioSource extends EventEmitter {
   // iOS interrupts the context on a lock, call or app switch, and only a fresh
   // gesture is sure to bring it back
   handleStateChange() {
+    if (!this.wanted) return;
     if (this.listener.context.state === "running") this.requestPlay();
     else this.listenForGesture();
   }
@@ -174,11 +205,13 @@ export class AudioSource extends EventEmitter {
   }
 
   async play() {
+    if (!this.wanted) return;
+
     const { context } = this.listener;
     this.claimPlaybackSession();
     // not just "suspended": iOS also reports "interrupted"
     if (context.state !== "running") await context.resume();
-    if (this.destroyed || context.state !== "running") return;
+    if (this.destroyed || !this.wanted || context.state !== "running") return;
     if (!this.sound.buffer) return;
 
     if (!this.sound.isPlaying) this.sound.play();
@@ -202,10 +235,6 @@ export class AudioSource extends EventEmitter {
 
   get isPlaying() {
     return this.sound.isPlaying;
-  }
-
-  pause() {
-    if (this.sound.isPlaying) this.sound.pause();
   }
 
   update(time) {

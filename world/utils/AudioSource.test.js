@@ -1,11 +1,16 @@
 /**
- * AudioSource tests — unlocking and recovering playback the way iOS Safari
- * requires, against a stand-in for three's audio classes and the AudioContext.
+ * AudioSource tests — turning sound on and off, and recovering playback the way iOS
+ * Safari requires, against a stand-in for three's audio classes and the AudioContext.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { AudioSource } from "./AudioSource";
 
-const audio = vi.hoisted(() => ({ context: null, sessionTypeAtResume: null }));
+const audio = vi.hoisted(() => ({
+  context: null,
+  sessionTypeAtResume: null,
+  loads: 0,
+  fails: false,
+}));
 
 vi.mock("three", () => ({
   AudioListener: class {
@@ -24,6 +29,9 @@ vi.mock("three", () => ({
     play() {
       this.isPlaying = true;
     }
+    pause() {
+      this.isPlaying = false;
+    }
     stop() {
       this.isPlaying = false;
     }
@@ -33,8 +41,10 @@ vi.mock("three", () => ({
     analyser = { frequencyBinCount: 256, disconnect() {} };
   },
   AudioLoader: class {
-    load(path, onLoad) {
-      onLoad({});
+    load(path, onLoad, onProgress, onError) {
+      audio.loads += 1;
+      if (audio.fails) onError(new Error("missing"));
+      else onLoad({});
     }
   },
 }));
@@ -71,6 +81,8 @@ describe("AudioSource", () => {
   beforeEach(() => {
     audio.context = new FakeContext();
     audio.sessionTypeAtResume = null;
+    audio.loads = 0;
+    audio.fails = false;
     navigator.audioSession = { type: "auto" };
   });
 
@@ -79,26 +91,75 @@ describe("AudioSource", () => {
     delete navigator.audioSession;
   });
 
-  it("claims a playback session before resuming, so the silent switch does not mute it", async () => {
+  const playing = async () => {
     source = createSource();
+    audio.context.state = "running";
+    source.enable();
     await settle();
+  };
 
+  it("neither loads nor plays until sound is turned on", async () => {
+    source = createSource();
+    audio.context.state = "running";
+    await gesture("touchend");
+
+    expect(audio.loads).toBe(0);
+    expect(source.isPlaying).toBe(false);
+    expect(source.status).toBe("off");
+  });
+
+  it("resumes synchronously, with a playback session, when turned on", () => {
+    source = createSource();
+
+    source.enable();
+
+    expect(audio.context.resume).toHaveBeenCalled();
     expect(audio.sessionTypeAtResume).toBe("playback");
   });
 
-  it("gives the session back when destroyed", async () => {
-    source = createSource();
-    await settle();
-    source.destroy();
+  it("plays when turned on, and pauses and gives the session back when turned off", async () => {
+    await playing();
+    expect(source.isPlaying).toBe(true);
+    expect(source.status).toBe("on");
 
+    source.disable();
+
+    expect(source.isPlaying).toBe(false);
+    expect(source.status).toBe("off");
     expect(navigator.audioSession.type).toBe("auto");
   });
 
+  it("stays silent if turned off before the context resumes", async () => {
+    source = createSource();
+    audio.context.resume = vi.fn(async () => {
+      audio.context.state = "running";
+    });
+
+    source.enable();
+    source.disable();
+    await settle();
+
+    expect(source.isPlaying).toBe(false);
+  });
+
+  it("reports a track that fails to load, and tries again when asked", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    audio.fails = true;
+    source = createSource();
+
+    source.enable();
+    expect(source.status).toBe("error");
+
+    audio.fails = false;
+    source.enable();
+    expect(source.status).toBe("on");
+  });
+
   it.each(["pointerup", "click", "touchend"])(
-    "resumes inside a %s gesture",
+    "resumes inside a %s gesture after iOS interrupts playback",
     async (type) => {
-      source = createSource();
-      await settle();
+      await playing();
+      audio.context.moveTo("interrupted");
       audio.context.resume.mockClear();
 
       window.dispatchEvent(new Event(type));
@@ -107,37 +168,32 @@ describe("AudioSource", () => {
     },
   );
 
-  it("resumes on the next gesture after iOS interrupts playback", async () => {
-    source = createSource();
-    audio.context.state = "running";
-    await gesture("touchend");
-    expect(source.isPlaying).toBe(true);
-
-    audio.context.moveTo("interrupted");
-    audio.context.resume.mockClear();
-    await gesture("touchend");
-
-    expect(audio.context.resume).toHaveBeenCalled();
-  });
-
   it("stops listening for gestures once playback has recovered", async () => {
-    source = createSource();
-    audio.context.state = "running";
-    await gesture("touchend");
-
+    await playing();
     audio.context.moveTo("interrupted");
     audio.context.moveTo("running");
     await settle();
     audio.context.state = "interrupted";
     audio.context.resume.mockClear();
+
+    await gesture("touchend");
+
+    expect(audio.context.resume).not.toHaveBeenCalled();
+  });
+
+  it("ignores interruptions while sound is off", async () => {
+    await playing();
+    source.disable();
+    audio.context.resume.mockClear();
+
+    audio.context.moveTo("interrupted");
     await gesture("touchend");
 
     expect(audio.context.resume).not.toHaveBeenCalled();
   });
 
   it("leaves the shared context and the window alone once destroyed", async () => {
-    source = createSource();
-    await settle();
+    await playing();
     source.destroy();
     audio.context.resume.mockClear();
 
@@ -145,5 +201,6 @@ describe("AudioSource", () => {
     await gesture("touchend");
 
     expect(audio.context.resume).not.toHaveBeenCalled();
+    expect(navigator.audioSession.type).toBe("auto");
   });
 });
