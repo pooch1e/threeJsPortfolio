@@ -1,3 +1,6 @@
+/**
+ * Session routes — POST /logout. Public, so an expired session can still be cleared.
+ */
 import { Hono } from "hono";
 import { Env } from "../../types";
 import { deleteCookie } from "hono/cookie";

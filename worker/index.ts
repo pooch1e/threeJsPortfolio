@@ -3,12 +3,13 @@
  * Mounts global middleware and the feature route modules
  */
 import { Env } from "./types";
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import {publicAuthRoutes} from "./features/auth/auth.routes";
 import {sessionRoutes} from "./features/auth/auth.session.routes";
 import { meRoutes, adminRoutes } from "./features/users/users.routes";
 import { requireAuth } from "./middleware/auth";
 import { limitByAccount, limitByIp } from "./middleware/rateLimit";
+import { requireSameOrigin } from "./middleware/origin";
 import { HTTPException } from "hono/http-exception";
 import { AppError } from "./lib/errors";
 import {cors} from 'hono/cors'
@@ -20,9 +21,10 @@ const app = new Hono<Env>();
 app.use(
   "*",
   cors({
-    origin: (origin, c) => (origin === c.env.FRONTEND_URL ? origin : null),
+    origin: (origin, c: Context<Env>) => (origin === c.env.FRONTEND_URL ? origin : null),
     credentials: true,
   }),
+  requireSameOrigin,
 );
 
 app.onError((err, c) => {

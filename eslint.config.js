@@ -1,6 +1,9 @@
 /**
- * ESLint config for the frontend, scenes and Node scripts. worker/ is
- * TypeScript and is covered by `npm run typecheck:worker` instead.
+ * ESLint config for the frontend, scenes, Node scripts and the Worker API.
+ *
+ * worker/ is TypeScript and its rules read types, so its packages must be
+ * installed. The root has its own TypeScript for that: typescript-eslint does
+ * not support version 7, which the Worker compiles with, yet.
  *
  * Rules are grouped by the failure they prevent:
  *  - correctness: code that runs but does not do what it says
@@ -23,6 +26,7 @@ import globals from 'globals';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import { defineConfig, globalIgnores } from 'eslint/config';
+import tseslint from 'typescript-eslint';
 import fileHeader from './eslint-rules/file-header.js';
 
 const BAN_SRC = {
@@ -52,7 +56,7 @@ const restrictImports = (...patterns) => ({
 
 export default defineConfig([
   // .claude holds agent worktrees: full copies of the repo that would be linted too
-  globalIgnores(['dist', 'worker', 'server', 'public', '**/.wrangler', '.claude']),
+  globalIgnores(['dist', 'server', 'public', '**/.wrangler', '.claude']),
   {
     files: ['**/*.{js,jsx,mjs}'],
     extends: [
@@ -119,5 +123,33 @@ export default defineConfig([
   {
     files: ['scripts/**/*.js'],
     rules: { 'no-console': 'off' },
+  },
+  {
+    files: ['worker/**/*.ts'],
+    ignores: ['worker/**/*.d.ts'],
+    extends: [js.configs.recommended, tseslint.configs.recommendedTypeChecked],
+    plugins: { local: { rules: { 'file-header': fileHeader } } },
+    linterOptions: { reportUnusedDisableDirectives: 'error' },
+    languageOptions: {
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
+    rules: {
+      eqeqeq: ['error', 'always', { null: 'ignore' }],
+      'no-console': ['error', { allow: ['warn', 'error'] }],
+      'no-duplicate-imports': 'error',
+      'no-shadow': 'error',
+      'local/file-header': 'error',
+    },
+  },
+  {
+    files: ['worker/**/*.test.ts', 'worker/__tests__/**/*.ts'],
+    rules: {
+      // Response bodies and caught errors are untyped, and the assertions check them
+      '@typescript-eslint/no-unsafe-assignment': 'off',
+      '@typescript-eslint/no-unsafe-member-access': 'off',
+      '@typescript-eslint/no-unsafe-return': 'off',
+      '@typescript-eslint/prefer-promise-reject-errors': 'off',
+      '@typescript-eslint/require-await': 'off',
+    },
   },
 ]);

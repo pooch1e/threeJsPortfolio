@@ -58,7 +58,7 @@ describe("GET /api/me", () => {
   it("reports an admin as isAdmin true", async () => {
     const { cookie } = await makeUser("root", true);
 
-    const body = (await (await call("GET", "/api/me", cookie)).json()) as { isAdmin: boolean };
+    const body = await (await call("GET", "/api/me", cookie)).json<{ isAdmin: boolean }>();
 
     expect(body.isAdmin).toBe(true);
   });
@@ -110,7 +110,7 @@ describe("GET /api/admin/users", () => {
     await makeUser("bob");
 
     const res = await call("GET", "/api/admin/users", cookie);
-    const body = (await res.json()) as { users: Record<string, unknown>[]; pagination: unknown };
+    const body = await res.json<{ users: Record<string, unknown>[]; pagination: unknown }>();
 
     expect(res.status).toBe(200);
     expect(body.users).toHaveLength(2);
@@ -120,9 +120,9 @@ describe("GET /api/admin/users", () => {
   it("serialises users in camelCase without the password hash", async () => {
     const { cookie } = await makeUser("root", true);
 
-    const { users } = (await (await call("GET", "/api/admin/users", cookie)).json()) as {
+    const { users } = await (await call("GET", "/api/admin/users", cookie)).json<{
       users: Record<string, unknown>[];
-    };
+    }>();
 
     expect(Object.keys(users[0]).sort()).toEqual(
       ["createdAt", "email", "id", "isAdmin", "name", "updatedAt", "username"].sort(),
@@ -134,10 +134,10 @@ describe("GET /api/admin/users", () => {
     for (const name of ["a", "b", "c", "d"]) await makeUser(name);
 
     const res = await call("GET", "/api/admin/users?page=2&limit=2", cookie);
-    const body = (await res.json()) as {
+    const body = await res.json<{
       users: unknown[];
       pagination: { page: number; limit: number; total: number; totalPages: number };
-    };
+    }>();
 
     expect(body.users).toHaveLength(2);
     expect(body.pagination).toEqual({ page: 2, limit: 2, total: 5, totalPages: 3 });
@@ -146,9 +146,9 @@ describe("GET /api/admin/users", () => {
   it("returns an empty list past the last page", async () => {
     const { cookie } = await makeUser("root", true);
 
-    const body = (await (await call("GET", "/api/admin/users?page=9", cookie)).json()) as {
+    const body = await (await call("GET", "/api/admin/users?page=9", cookie)).json<{
       users: unknown[];
-    };
+    }>();
 
     expect(body.users).toEqual([]);
   });
@@ -161,9 +161,9 @@ describe("GET /api/admin/users", () => {
   ])("falls back to sane paging for ?%s", async (query, page, limit) => {
     const { cookie } = await makeUser("root", true);
 
-    const body = (await (await call("GET", `/api/admin/users?${query}`, cookie)).json()) as {
+    const body = await (await call("GET", `/api/admin/users?${query}`, cookie)).json<{
       pagination: { page: number; limit: number };
-    };
+    }>();
 
     expect(body.pagination.page).toBe(page);
     expect(body.pagination.limit).toBe(limit);
@@ -176,7 +176,7 @@ describe("GET /api/admin/users/:id", () => {
     const target = await makeUser("target");
 
     const res = await call("GET", `/api/admin/users/${target.userId}`, cookie);
-    const body = (await res.json()) as Record<string, unknown>;
+    const body = await res.json<Record<string, unknown>>();
 
     expect(res.status).toBe(200);
     expect(body).toMatchObject({
@@ -217,7 +217,7 @@ describe("PUT /api/admin/users/:id", () => {
       email: "renamed@example.com",
       isAdmin: true,
     });
-    const body = (await res.json()) as Record<string, unknown>;
+    const body = await res.json<Record<string, unknown>>();
 
     expect(res.status).toBe(200);
     expect(body).toMatchObject({ name: "Renamed", email: "renamed@example.com", isAdmin: true });
@@ -228,9 +228,9 @@ describe("PUT /api/admin/users/:id", () => {
     const target = await makeUser("target");
 
     await call("PUT", `/api/admin/users/${target.userId}`, cookie, { name: "Saved" });
-    const body = (await (await call("GET", `/api/admin/users/${target.userId}`, cookie)).json()) as {
+    const body = await (await call("GET", `/api/admin/users/${target.userId}`, cookie)).json<{
       name: string;
-    };
+    }>();
 
     expect(body.name).toBe("Saved");
   });
@@ -239,9 +239,9 @@ describe("PUT /api/admin/users/:id", () => {
     const { cookie } = await makeUser("root", true);
     const target = await makeUser("target");
 
-    const body = (await (
+    const body = await (
       await call("PUT", `/api/admin/users/${target.userId}`, cookie, { name: "Only Name" })
-    ).json()) as Record<string, unknown>;
+    ).json<Record<string, unknown>>();
 
     expect(body).toMatchObject({ email: "target@example.com", isAdmin: false });
   });

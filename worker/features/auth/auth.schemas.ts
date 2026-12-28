@@ -18,14 +18,11 @@ const signUpSchema = z.object({
 
 export type SignUpProps = z.infer<typeof signUpSchema>;
 
-// Create User schema
-const createUserSchema = z.object({
-  username: z.string().min(1).max(50),
-  email: z.string().min(1).max(57),
-  passwordHash: z.string().min(1).max(57),
-});
-
-export type createUserProps = z.infer<typeof createUserSchema>;
+export type createUserProps = {
+  username: string;
+  email: string;
+  passwordHash: string;
+};
 
 const loginSchema = z.object({
   username: z

@@ -80,7 +80,7 @@ Full details: [docs/architecture.md](docs/architecture.md)
 - Stateless JWT (HS256, 1hr) in HttpOnly cookie named `session`; `bcryptjs` hashing
 - Feature folders under `worker/features/` (`*.routes.ts`, `*.queries.ts`, `*.schemas.ts`); queries take `db` as an argument
 - Errors always JSON `{"error": "..."}` via one `app.onError`
-- Production cookies: `SameSite=None + Secure=true` when `APP_ENV=production`
+- Session cookie: `SameSite=Lax`, plus `Secure` when `APP_ENV=production`; writes from any origin but `FRONTEND_URL` get a 403
 - CORS: exact `FRONTEND_URL` origin only (no wildcards — required for credentials)
 
 Plan and layout: [worker/PLAN.md](worker/PLAN.md). Deployment: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
