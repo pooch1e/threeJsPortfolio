@@ -44,7 +44,6 @@ export class MyExperience extends BaseExperience {
 | `smoothing` | `0.15` | How fast `level` chases the raw reading. 0 freezes it, 1 removes all damping |
 | `smoothingTimeConstant` | `0.2` | Smoothing *inside* the AnalyserNode. See the gotcha below |
 | `triggers` | `{}` | Named band triggers — see below |
-| `autoplay` | `true` | Start on the first user gesture |
 
 ---
 
@@ -64,7 +63,7 @@ export class World {
 }
 ```
 
-The `?? 0` matters. Audio is optional and only unlocks after a user gesture, so a scene should look correct at `level === 0` rather than assume audio is present and running.
+The `?? 0` matters. Audio is optional and off until the visitor turns it on, so a scene should look correct at `level === 0` rather than assume audio is present and running.
 
 Reach for `level` when the visual should respond *continuously* — scale, brightness, speed, shader uniforms.
 
@@ -175,12 +174,14 @@ The scene's 6-minute track went from 320 kbps stereo MP3 (14.4 MB, ~125 MB decod
 
 ## Gotchas
 
-**Audio starts locked.** Browsers suspend the `AudioContext` until a user gesture. `AudioSource` listens on the **window** for the first `pointerdown`, `keydown` or `touchend` and resumes then, but until that happens the analyser returns **all zeros** — `level` is 0 and no trigger fires. Design the scene to look right in that state, or give it a timed fallback:
+**Audio starts off.** Nothing downloads or plays until the visitor presses the sound button (`SoundToggle`), which calls `audio.enable()`; `audio.disable()` pauses it. The click matters because browsers only resume an `AudioContext` inside a user gesture. Until then the analyser returns **all zeros**: `level` is 0 and no trigger fires. Design the scene to look right in that state, or give it a timed fallback:
 
 ```js
 if (trigger && audio.isPlaying) return trigger.fired;
 return this.hasTimerElapsed(time);
 ```
+
+**iOS needs more than a tap.** While sound is on, `AudioSource` sets `navigator.audioSession.type` to `"playback"` so the ring/silent switch does not mute it. iOS can also interrupt the context (lock, call, app switch); the next gesture anywhere on the page resumes it.
 
 **Update order is load-bearing.** `BaseExperience.update()` calls `audio.update()` before `world.update()`, so `fired` is fresh when the world reads it. It is cleared on the next audio update, so a world updating first would see last frame's value.
 
@@ -205,6 +206,6 @@ const SWEEPS = [
 ];
 ```
 
-Red steps forward off the track's high-frequency clicks; green steps backward off the low end. Each falls back to its own timer while audio is locked. `World.consumeSweepStep()` decides *when* to step and `RibbonGroup.stepSweep()` handles *what happens* — the split that lets the same visual run with or without audio.
+Red steps forward off the track's high-frequency clicks; green steps backward off the low end. Each falls back to its own timer while sound is off. `World.consumeSweepStep()` decides *when* to step and `RibbonGroup.stepSweep()` handles *what happens* — the split that lets the same visual run with or without audio.
 
 See [index.md](index.md) for how this fits the wider Experience → World → Objects pattern, and [debug.md](debug.md) for the general `setDebug()` convention `AudioSource` follows.
