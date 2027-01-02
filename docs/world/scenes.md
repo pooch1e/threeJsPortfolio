@@ -6,7 +6,7 @@ Nine scene directories exist under `world/` (excluding shared `world/objects/`, 
 
 2. **`pointCloudWorld`** (`pointCloud`) — `PointExperience` → `World` → `Point`. A `Points` cloud (1000 pts) perturbed with Perlin/Improved noise, plus a randomly-reconnecting `LineSegments` network; animates by oscillating point Y positions and rewiring line endpoints each tick. No external assets.
 
-3. **`portalWorld`** (`portalblend`) — `PortalExperience` (WebGPU, loads only `portalModel`) → `World` (real [`Resources`](resources.md)) → `createPortalModel`, `createPortalLight` (a diffuse-only `RectAreaLight`) and `createFireflies` (additive TSL sprites).
+3. **`portalWorld`** (`portalblend`) — `PortalExperience` (WebGPU, loads only `portalModel`) → `World` (real [`Resources`](resources.md)) → `createPortalModel` (lighting baked into one texture, plus `createPortalMaterial`'s animated TSL surface) and `createFireflies` (additive TSL sprites). No runtime lights. The model is edited in `resources/portal/portal.blend` and exported by `resources/portal/bake.py`.
 
 4. **`asciiWorld`** (`ascii`) — `AsciiExperience` (WebGPU, adds `Mouse`) → `World` → `createAsciiGrid`. A plane rendering a grid of glyphs (ASCII-art look) in TSL from a canvas glyph atlas and a per-cell `DataTexture`, with mouse-driven ripple interaction. Glyph selection lives in `utils/asciiHelpers.js`.
 

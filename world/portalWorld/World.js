@@ -1,10 +1,9 @@
 /**
- * Composition root for the Portal scene. Builds the portal model, the area
- * light above it and the drifting fireflies once the model has loaded, and
- * owns the backdrop colour.
+ * Composition root for the Portal scene. Builds the baked portal model
+ * and the fireflies drifting over it once the model has loaded, and owns the
+ * backdrop colour. Nothing here is lit at runtime.
  */
 import { createFireflies } from "./actors/createFireflies.js";
-import { createPortalLight } from "./actors/createPortalLight.js";
 import { createPortalModel } from "./actors/createPortalModel.js";
 
 export class World {
@@ -24,22 +23,16 @@ export class World {
     this.applyClearColor();
     this.setDebug();
 
-    this.light = createPortalLight({
+    this.model = createPortalModel({
       scene,
-      params: { color: "white", intensity: 5, height: 10 },
+      resources,
+      debugFolder: this.debugFolder,
+      params: { innerColor: "#f08a24", rimColor: "#fff2d2", lampColor: "#ffe6b0" },
     });
-    this.model = createPortalModel({ scene, resources });
     this.fireflies = createFireflies({
       scene,
       debugFolder: this.debugFolder,
-      params: {
-        count: 30,
-        size: 100,
-        spread: 4,
-        depth: 2,
-        depthOffset: 1,
-        height: 2,
-      },
+      params: { count: 30, size: 100, spread: 4, baseHeight: 0.4, height: 2.2 },
     });
   }
 
@@ -57,6 +50,7 @@ export class World {
   }
 
   update(time) {
+    this.model?.update(time);
     this.fireflies?.update(time);
   }
 
@@ -64,7 +58,6 @@ export class World {
     this.resources.off("ready");
     this.fireflies?.destroy();
     this.model?.destroy();
-    this.light?.destroy();
     this.debugFolder?.destroy();
   }
 }

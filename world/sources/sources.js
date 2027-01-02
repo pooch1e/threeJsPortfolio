@@ -109,7 +109,7 @@ export const sources = [
   {
     name: "portalModel",
     type: "gltfModel",
-    path: "/static/models/portal/portal.glb",
+    path: "/static/models/portal/portalScene.glb",
   },
   {
     name: "cubeBaseTest",
