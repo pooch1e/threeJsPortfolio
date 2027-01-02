@@ -123,6 +123,7 @@ In production `JWT_SECRET` is a Cloudflare Worker Secret; `APP_ENV` and `FRONTEN
 |-----|----------|
 | [docs/architecture.md](docs/architecture.md) | Three.js + React frontend architecture |
 | [worker/PLAN.md](worker/PLAN.md) | Worker backend plan and build order |
+| [docs/synth-plan.md](docs/synth-plan.md) | Proposal: one chain-based TSL synth in place of the separate scenes |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Cloudflare Workers + D1 deployment |
 | [docs/adr/0002-move-to-cloudflare.md](docs/adr/0002-move-to-cloudflare.md) | Why Go/Cloud Run was replaced by Cloudflare |
 | [docs/admin-frontend-epic.md](docs/admin-frontend-epic.md) | Admin frontend epic (API contract still valid) |
