@@ -1,5 +1,5 @@
 /**
- * createFireflies — additive glowing points bobbing above the portal, drawn
+ * createFireflies — additive glowing points bobbing around the portal, drawn
  * with TSL as instanced sprites. `size` is in logical pixels at one unit of
  * view depth.
  */
@@ -22,20 +22,20 @@ import {
   vec4,
 } from "three/tsl";
 
-const buildPositions = ({ count, spread, depth, depthOffset }) => {
+const buildPositions = ({ count, spread, baseHeight, height }) => {
   const positions = new Float32Array(count * 3);
 
   for (let i = 0; i < count; i++) {
     positions[i * 3] = (Math.random() - 0.5) * spread;
-    positions[i * 3 + 1] = (Math.random() - 0.5) * spread;
-    positions[i * 3 + 2] = depthOffset + Math.random() * depth;
+    positions[i * 3 + 1] = baseHeight + Math.random() * height;
+    positions[i * 3 + 2] = (Math.random() - 0.5) * spread;
   }
 
   return positions;
 };
 
 export const createFireflies = ({ scene, debugFolder, params }) => {
-  const { count, size, height } = params;
+  const { count, size } = params;
 
   const timeUniform = uniform(0);
   const sizeUniform = uniform(size);
@@ -69,7 +69,6 @@ export const createFireflies = ({ scene, debugFolder, params }) => {
   const fireflies = new Sprite(material);
   fireflies.count = count;
   fireflies.frustumCulled = false;
-  fireflies.position.y = height;
   scene.add(fireflies);
 
   debugFolder?.add(sizeUniform, "value", 0, 500, 1).name("firefliesSize");

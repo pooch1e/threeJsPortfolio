@@ -133,7 +133,8 @@ No scene reads `floorColorTexture` (0.2 MB; only the disabled pattern test does)
 
 | File | Size | Recommendation |
 |---|---|---|
-| `textures/portal/baked.hdr` | 14.2 MB | Move out of `public/`; the scene uses `bakedRender.jpg` |
+| `textures/portal/baked.hdr` | 14.2 MB | Move out of `public/`; an old bake nothing loads |
+| `models/portal/portal.glb`, `models/portal/bakedRender.jpg` | 0.9 MB | Delete; replaced by `portalScene.glb`, which embeds its texture |
 | `draco/draco_encoder.js`, `draco/gltf/draco_encoder.js` | 1.9 MB | Delete; encoders are for authoring |
 | rest of `draco/gltf/` | 0.8 MB | Delete; the loader reads `draco/` |
 
